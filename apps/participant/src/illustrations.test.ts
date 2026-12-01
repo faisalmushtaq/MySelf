@@ -7,7 +7,7 @@ const draw = (token: string) => renderToStaticMarkup(createElement(Illustration,
 
 // The hairstyle pictures (D-99): every option the library pictures must draw
 // something, or a participant would see a blank tile with only a label.
-const HAIRSTYLES = ["loose", "tied", "cornrows_thick", "cornrows_thin", "braids", "twists", "locs", "weave", "extensions", "wig", "short"];
+const HAIRSTYLES = ["loose", "tied", "cornrows_thick", "cornrows_thin", "cornrows_twists", "braids", "twists", "locs", "weave", "extensions", "wig", "short", "afro", "half_up", "top_knot", "puffs", "plaits", "bantu_knots"];
 
 describe("hairstyle pictures", () => {
   it.each(HAIRSTYLES)("draws %s, hidden from screen readers", (name) => {

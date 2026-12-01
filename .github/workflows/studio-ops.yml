@@ -7,11 +7,11 @@ name: "Studio: study space housekeeping"
 #                 the project owner role and the dashboard's access list
 #   insert        library questionnaires or modules into a survey's draft
 #   remove-blocks whole questionnaires out of a draft (archived, restorable)
-#   reorder       a section's questions in a given order
-#   add-option    an answer option on a question, with a new code
+#   reorder       a section's questions in a given order; with item, that question's options (order = their values)
+#   add-option    an answer option on a question, with a new code (text = line under it, field = picture token, after = label it follows)
 #   set-provenance where one question came from (item, label = kind, text = based on, field = decisions)
 #   show-if       a question shown only when another (label) has option value (code) chosen; or label "q:3;r:1" for any of several
-#   relabel-option an option's words (replace = current, text = new), same value
+#   relabel-option an option's words (replace = current, text = new, label = line under it), same value
 #   copy-question a question copied after itself: new ID (label), wording passage (replace -> text), shown for option value (code)
 #   remove-option an answer option off a question, by its label (its value is retired)
 #   set-lede      a question's instructions (the line under it)

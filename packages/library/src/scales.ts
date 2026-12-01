@@ -326,23 +326,35 @@ const pictured = (code: number, token: string, label: string, description?: stri
  */
 export const hairstyleWorn: ResponseScale = {
   key: "scale.hairstyle_worn",
-  version: "1.0.0",
+  version: "1.1.0",
   name: "How the hair is worn today, in pictures (select all)",
   direction: "unordered",
+  // Shown least hair to most, in families: short; worn down or out; tied up;
+  // braided flat to the head; hanging braids, twists and locs; added hair.
+  // Codes are in the order options were added, not the order shown (D-108).
   options: [
-    pictured(1, "loose", "Loose or out", "Worn down or out, including an afro"),
-    pictured(2, "tied", "Tied up", "A ponytail, bun or puff"),
+    pictured(11, "short", "Very short or shaved"),
+    pictured(1, "loose", "Loose or down", "Worn down: straight, wavy or curly"),
+    pictured(14, "afro", "Afro", "Worn out, with volume"),
+    pictured(15, "half_up", "Half up, half down", "Some tied up, the rest down"),
+    pictured(2, "tied", "Ponytail", "Or a low bun"),
+    pictured(16, "top_knot", "High bun or top knot", "Tied on top of the head"),
+    pictured(17, "puffs", "Puffs or two buns", "On top or at the sides"),
+    pictured(18, "plaits", "One or two plaits", "Including pigtails and French plaits"),
+    pictured(19, "bantu_knots", "Bantu knots", "Small coiled knots over the head"),
     pictured(3, "cornrows_thick", "Thick cornrows", "A few wide rows braided flat to the head"),
     pictured(4, "cornrows_thin", "Thin cornrows", "Many narrow rows braided flat to the head"),
-    pictured(5, "braids", "Braids", "Box braids, plaits or knotless braids that hang down"),
+    pictured(13, "cornrows_twists", "Cornrows into twists", "Flat rows at the front, twists or braids at the back"),
+    pictured(5, "braids", "Box braids", "Many braids that hang down, including knotless"),
     pictured(6, "twists", "Twists", "Two-strand or Senegalese twists"),
     pictured(7, "locs", "Locs", "Dreadlocks or faux locs"),
     pictured(8, "weave", "A weave", "Hair sewn or woven in"),
     pictured(9, "extensions", "Extensions", "Clip-in, glued or taped hair"),
     pictured(10, "wig", "A wig", "Including a lace or half wig"),
-    pictured(11, "short", "Very short or shaved"),
     opt(12, "Something else"),
   ],
+  scoringNote:
+    "Select all. From 1.1.0 (D-108) three options are narrower than in 1.0.0: 1 was 'Loose or out', including an afro (now 14); 2 was 'Tied up', a ponytail, bun or puff (now also 16, 17); 5 was 'Braids', including plaits (now also 18). 13 implies cornrows and twists.",
 };
 
 export const hairType12: ResponseScale = {

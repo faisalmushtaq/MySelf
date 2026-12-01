@@ -238,19 +238,128 @@ export function HairstyleDrawing({ name }: { name: string }) {
         </>,
       );
     case "tied":
+      // A ponytail: gathered at the back of the head, the tail hanging below it.
       return wrap(
         <>
           {head}
           {neck}
-          <circle cx="32" cy="16" r="6" {...stroke} />
-          <circle cx="32" cy="16" r="2.4" {...thin} />
-          <path d="M21 33 C25 29 28 25 28.5 21.5 M43 33 C39 29 36 25 35.5 21.5 M32 39 V22.5" {...thin} />
+          <path d="M20 22 C25 23 29 25 30.5 28 M44 22 C39 23 35 25 33.5 28 M32 11 V27" {...thin} />
+          <rect x={29} y={27.5} width={6} height={3} rx={1.2} {...thin} strokeWidth={2} />
+          <path d="M30 31 C28 39 28 47 30 55 M34 31 C36 39 36 47 34 55 M32 31 V56" {...thin} />
+        </>,
+      );
+    case "top_knot":
+      // A bun on top of the head, above its outline, where the cap would sit.
+      return wrap(
+        <>
+          <ellipse cx="32" cy="29" rx="14" ry="15" {...stroke} />
+          <path d="M27 43 V50 M37 43 V50 M10 62 C11 55 19 51 27 50 M54 62 C53 55 45 51 37 50" {...stroke} />
+          <circle cx="32" cy="8.5" r="6" {...stroke} />
+          <path d="M22 26 C26 22 29 18 30 15 M42 26 C38 22 35 18 34 15 M32 36 V15" {...thin} />
+        </>,
+      );
+    case "puffs":
+      // Two round puffs (or buns), one each side of a centre parting.
+      return wrap(
+        <>
+          <ellipse cx="32" cy="29" rx="14" ry="15" {...stroke} />
+          <path d="M27 43 V50 M37 43 V50 M10 62 C11 55 19 51 27 50 M54 62 C53 55 45 51 37 50" {...stroke} />
+          <circle cx="17" cy="13" r="7.5" {...stroke} />
+          <circle cx="47" cy="13" r="7.5" {...stroke} />
+          <path d="M32 15 V40" {...thin} />
+        </>,
+      );
+    case "half_up":
+      // Worn down, with the top section gathered into a small knot.
+      return wrap(
+        <>
+          <path
+            d="M18 24 C18 14 24 8 32 8 C40 8 46 14 46 24 C46 34 48 44 51 52 C45 54 38 54 32 54 C26 54 19 54 13 52 C16 44 18 34 18 24 Z"
+            {...stroke}
+          />
+          <circle cx="32" cy="20" r="4.5" {...thin} strokeWidth={2.2} />
+          <path d="M21 17 C25 17 27 18 28 19 M43 17 C39 17 37 18 36 19" {...thin} />
+          <path d="M32 26 V49 M25 28 C24 36 22 43 20 49 M39 28 C40 36 42 43 44 49" {...thin} />
+          <path d="M6 62 C7 58 10 55 14 53 M58 62 C57 58 54 55 50 53" {...stroke} />
+        </>,
+      );
+    case "afro": {
+      // A full round of hair, wider than the head, its edge soft and scalloped.
+      const bumps = 14;
+      const point = (i: number, r: number) => {
+        const t = (i / bumps) * Math.PI * 2 - Math.PI / 2;
+        return `${(32 + r * Math.cos(t)).toFixed(1)} ${(26 + r * Math.sin(t)).toFixed(1)}`;
+      };
+      let d = `M${point(0, 20)}`;
+      for (let i = 0; i < bumps; i += 1) d += ` Q${point(i + 0.5, 25)} ${point(i + 1, 20)}`;
+      return wrap(
+        <>
+          <path d={`${d} Z`} {...stroke} />
+          <path d="M27 47 V52 M37 47 V52 M10 63 C11 57 19 53 27 52 M54 63 C53 57 45 53 37 52" {...stroke} />
+        </>,
+      );
+    }
+    case "plaits":
+      // A centre parting and a plait hanging each side.
+      return wrap(
+        <>
+          {head}
+          {neck}
+          <path d="M32 9 V40" {...thin} />
+          <path d={`${plait(15.5, 30, 61, 2.6, 4.2)} ${plait(48.5, 30, 61, 2.6, 4.2)}`} {...thin} strokeWidth={2} />
+        </>,
+      );
+    case "bantu_knots":
+      // Small coiled knots spaced over the head.
+      return wrap(
+        <>
+          {head}
+          {neck}
+          {(
+            [
+              [25, 16],
+              [39, 16],
+              [21.5, 26],
+              [32, 25],
+              [42.5, 26],
+              [26, 35],
+              [38, 35],
+            ] as const
+          ).map(([x, y]) => (
+            <g key={`${x},${y}`}>
+              <circle cx={x} cy={y} r={3.3} {...thin} strokeWidth={1.6} />
+              <circle cx={x} cy={y} r={0.9} fill="currentColor" />
+            </g>
+          ))}
         </>,
       );
     case "cornrows_thick":
       return wrap(rows([24, 32, 40], 2.6, 6, 2.4));
     case "cornrows_thin":
       return wrap(rows([21.5, 25.7, 29.9, 34.1, 38.3, 42.5], 1.3, 2.8, 1.3));
+    case "cornrows_twists": {
+      // Flat rows over the top of the head that run into twists hanging at the
+      // back (D-107): the rows stop where the twists start.
+      const xs = [22.5, 28.8, 35.2, 41.5];
+      return wrap(
+        <>
+          {head}
+          {sideShoulders}
+          {xs.map((x) => (
+            <path key={`r${x}`} d={plait(x, 25 - halfHeight(x) + 3.5, 29, 1.6, 3.2)} {...thin} strokeWidth={1.4} />
+          ))}
+          {hanging.map((x) => {
+            let a = `M${x} 31`;
+            let b = `M${x} 31`;
+            for (let y = 31; y < 58; y += 5) {
+              a += ` Q${x + 3} ${y + 2.5} ${x} ${y + 5}`;
+              b += ` Q${x - 3} ${y + 2.5} ${x} ${y + 5}`;
+            }
+            return <path key={`t${x}`} d={`${a} ${b}`} {...thin} strokeWidth={1.5} />;
+          })}
+        </>,
+      );
+    }
     case "braids":
       return wrap(
         <>

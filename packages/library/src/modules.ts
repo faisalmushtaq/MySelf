@@ -577,7 +577,7 @@ export const ybmHairstyle: ModuleInput = {
           stem: { text: "How is your hair today?" },
           lede: { text: "This also helps us fit the EEG cap. Tap every picture that matches." },
           scale: "scale.hairstyle_worn",
-          scaleVersion: "1.0.0",
+          scaleVersion: "1.1.0",
           minSelections: 1,
           researcherNote:
             "Study-written (D-98, pictures D-99), at the request of the EEG team: thick or thin cornrows, braids, twists, locs, a weave, extensions or a wig affect cap fit and signal quality. Asked of everyone, after hair_type.",
@@ -586,7 +586,7 @@ export const ybmHairstyle: ModuleInput = {
     },
   ],
   timeEstimates: est(15, 10),
-  changelog: "1.0 (D-98): how the hair is worn on the day. D-99: each style a picture; variable hairstyle_today.",
+  changelog: "1.0 (D-98): how the hair is worn on the day. D-99: each style a picture; variable hairstyle_today. D-107: cornrows into twists (13). D-108: six more styles (14-19), shown in families.",
 };
 
 // ---------------------------------------------------------------------------
@@ -1739,6 +1739,35 @@ export const ybmPhonePickups: ModuleInput = {
 // ---------------------------------------------------------------------------
 
 /**
+ * Hard things in the hair on the day (D-108): beads, clips and the like sit
+ * between the EEG cap and the scalp. Asked straight after the hairstyle
+ * pictures. A module of its own, so the published hairstyle question is
+ * untouched.
+ */
+export const ybmHairAccessories: ModuleInput = {
+  ...moduleBase,
+  instrument: "ybm_hair_accessories",
+  name: "YBM beads, clips and other hard accessories in the hair (EEG cap fitting)",
+  construct: "Whether hard accessories are worn in the hair on the day of the EEG",
+  forms: [
+    {
+      language: "en-GB",
+      label: "Hair accessories (D-108)",
+      items: [
+        single("accessories", "hair_accessories", "", "Do you have beads, clips or other hard accessories in your hair today?", "scale.yes_no", {
+          lede: { text: "For example beads, hair clips, slides or cuffs. This also helps us fit the EEG cap." },
+          researcherNote: "Study-written (D-108), for the EEG team. Asked of everyone, after hairstyle_today. 1 = yes, 2 = no.",
+        }),
+      ],
+    },
+  ],
+  timeEstimates: est(8, 6),
+  changelog: "1.0 (D-108): hard accessories in the hair on the day.",
+};
+
+// ---------------------------------------------------------------------------
+
+/**
  * Born in Bradford: Age of Wonder's generative AI questions (D-105), so YBM can
  * be set beside Bradford's 2024/25 figures (Yap et al., 2026): how often AI is
  * used to check work, generate ideas and write code (the purposes YBM's list
@@ -1889,4 +1918,5 @@ export const allModules: ModuleInput[] = attachProvenance([
   ybmLinkageChoice,
   ybmNeurodevelopment,
   ybmAiAgeOfWonder,
+  ybmHairAccessories,
 ]);
