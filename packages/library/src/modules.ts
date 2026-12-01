@@ -577,7 +577,7 @@ export const ybmHairstyle: ModuleInput = {
           stem: { text: "How is your hair today?" },
           lede: { text: "This also helps us fit the EEG cap. Tap every picture that matches." },
           scale: "scale.hairstyle_worn",
-          scaleVersion: "1.0.0",
+          scaleVersion: "1.1.0",
           minSelections: 1,
           researcherNote:
             "Study-written (D-98, pictures D-99), at the request of the EEG team: thick or thin cornrows, braids, twists, locs, a weave, extensions or a wig affect cap fit and signal quality. Asked of everyone, after hair_type.",
@@ -586,7 +586,7 @@ export const ybmHairstyle: ModuleInput = {
     },
   ],
   timeEstimates: est(15, 10),
-  changelog: "1.0 (D-98): how the hair is worn on the day. D-99: each style a picture; variable hairstyle_today.",
+  changelog: "1.0 (D-98): how the hair is worn on the day. D-99: each style a picture; variable hairstyle_today. D-107: cornrows into twists (13).",
 };
 
 // ---------------------------------------------------------------------------

@@ -1776,3 +1776,23 @@ archived, restorable. For the dashboard's identifying-information export, the
 `linkage_choice_16_plus` column is therefore blank for sittings under 26.0.0
 on; answers given under earlier releases keep theirs. The record linkage
 consent, when it is asked, will need its own procedure for the linkage list.
+
+### Hairstyle: cornrows into twists (2026-12-01, D-107)
+
+**Asked.** The PI, with a photo: flat cornrows over the front and top of the
+head running into twists that hang at the back. Is it covered, and if not, add
+a picture in the style of the rest.
+
+**Found.** Only by ticking two tiles ("Thin cornrows" and "Twists"); nothing
+showed the combined style, so a participant may tick one, or neither.
+
+**Decided.** A thirteenth option, "Cornrows into twists" ("Flat rows at the
+front, twists or braids at the back"), code 13, shown after "Thin cornrows";
+drawn like the others, from behind: rows over the top of the head, twists
+hanging below. `scale.hairstyle_worn` 1.1.0; codes 1-12 unchanged. Ticking it
+with or without the separate cornrows and twists tiles are all valid answers:
+analysis should treat 13 as implying both. studio-ops `add-option` now takes
+the line under the label (text), a picture (field) and where it goes (after).
+In the YBM and break study drafts.
+
+**Ethics.** A minor change, covered by the chair's clearance (D-90).

@@ -251,6 +251,29 @@ export function HairstyleDrawing({ name }: { name: string }) {
       return wrap(rows([24, 32, 40], 2.6, 6, 2.4));
     case "cornrows_thin":
       return wrap(rows([21.5, 25.7, 29.9, 34.1, 38.3, 42.5], 1.3, 2.8, 1.3));
+    case "cornrows_twists": {
+      // Flat rows over the top of the head that run into twists hanging at the
+      // back (D-107): the rows stop where the twists start.
+      const xs = [22.5, 28.8, 35.2, 41.5];
+      return wrap(
+        <>
+          {head}
+          {sideShoulders}
+          {xs.map((x) => (
+            <path key={`r${x}`} d={plait(x, 25 - halfHeight(x) + 3.5, 29, 1.6, 3.2)} {...thin} strokeWidth={1.4} />
+          ))}
+          {hanging.map((x) => {
+            let a = `M${x} 31`;
+            let b = `M${x} 31`;
+            for (let y = 31; y < 58; y += 5) {
+              a += ` Q${x + 3} ${y + 2.5} ${x} ${y + 5}`;
+              b += ` Q${x - 3} ${y + 2.5} ${x} ${y + 5}`;
+            }
+            return <path key={`t${x}`} d={`${a} ${b}`} {...thin} strokeWidth={1.5} />;
+          })}
+        </>,
+      );
+    }
     case "braids":
       return wrap(
         <>

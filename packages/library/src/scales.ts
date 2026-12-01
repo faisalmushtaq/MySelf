@@ -326,7 +326,7 @@ const pictured = (code: number, token: string, label: string, description?: stri
  */
 export const hairstyleWorn: ResponseScale = {
   key: "scale.hairstyle_worn",
-  version: "1.0.0",
+  version: "1.1.0",
   name: "How the hair is worn today, in pictures (select all)",
   direction: "unordered",
   options: [
@@ -334,6 +334,8 @@ export const hairstyleWorn: ResponseScale = {
     pictured(2, "tied", "Tied up", "A ponytail, bun or puff"),
     pictured(3, "cornrows_thick", "Thick cornrows", "A few wide rows braided flat to the head"),
     pictured(4, "cornrows_thin", "Thin cornrows", "Many narrow rows braided flat to the head"),
+    // 13 (D-107): added after release; shown here, beside the cornrows it starts as.
+    pictured(13, "cornrows_twists", "Cornrows into twists", "Flat rows at the front, twists or braids at the back"),
     pictured(5, "braids", "Braids", "Box braids, plaits or knotless braids that hang down"),
     pictured(6, "twists", "Twists", "Two-strand or Senegalese twists"),
     pictured(7, "locs", "Locs", "Dreadlocks or faux locs"),

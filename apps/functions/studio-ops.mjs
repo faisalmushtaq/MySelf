@@ -652,9 +652,24 @@ if (command === "list") {
     study,
     surveyId,
     (draft) => {
-      const added = addOption(draft, itemKey, { label });
-      console.log(`  ${itemKey}: “${label}” added as code ${added.code}${first ? ", shown first" : ""}`);
-      return first ? moveOption(added.draft, itemKey, added.code, 0).draft : added.draft;
+      // --text: the line under the label; --field: its picture (an illustration token, e.g.
+      // hairstyle:braids); --after: the label of the option it is shown after.
+      const description = (flag("text") ?? "").trim();
+      const illustration = (flag("field") ?? "").trim();
+      const afterLabel = (flag("after") ?? "").trim();
+      if (illustration && !/^[a-z]+:[a-z0-9_]+$/.test(illustration)) fail("--field is a picture token, like hairstyle:braids.");
+      const added = addOption(draft, itemKey, description ? { label, description } : { label });
+      let d = added.draft;
+      const scale = d.scales[findQuestion(d, itemKey).item.scale];
+      if (illustration) scale.options.find((o) => o.code === added.code).illustration = illustration;
+      if (afterLabel) {
+        const at = scale.options.findIndex((o) => o.label === afterLabel);
+        if (at < 0) fail(`${itemKey} has no option “${afterLabel}” to come after.`);
+        d = moveOption(d, itemKey, added.code, at + 1).draft;
+      }
+      console.log(`  ${itemKey}: “${label}” added as code ${added.code}${first ? ", shown first" : afterLabel ? `, after “${afterLabel}”` : ""}${illustration ? `, picture ${illustration}` : ""}`);
+      console.log(`  options now: ${d.scales[findQuestion(d, itemKey).item.scale].options.map((o) => `${o.code} “${o.label}”`).join(", ")}`);
+      return first ? moveOption(d, itemKey, added.code, 0).draft : d;
     },
     `Option “${label}” on ${itemKey}`,
   );
