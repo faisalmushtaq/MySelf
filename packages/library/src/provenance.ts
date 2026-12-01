@@ -276,6 +276,12 @@ export const LIBRARY_PROVENANCE: Record<string, ProvenanceInput> = {
     evidence: "Descriptive items, not a validated scale; Bradford figures for ages 12-15 in Yap et al. (2026).",
     decisions: ["D-105"],
   },
+  ybm_hair_accessories: {
+    kind: "researcher_developed",
+    developedBy: TEAM,
+    evidence: "Not a measure: a practical record for EEG cap fitting, read alongside hairstyle_today.",
+    decisions: ["D-108"],
+  },
   ybm_neurodevelopment: {
     kind: "researcher_developed",
     developedBy: "Social media break study team",
@@ -288,7 +294,7 @@ export const LIBRARY_PROVENANCE: Record<string, ProvenanceInput> = {
     developedBy: TEAM,
     involvement: [{ group: "MyPhone/MyBrain EEG team", role: "asked for hairstyles such as thick cornrows, a weave and extensions to be recorded, as picture options, since they affect EEG cap fit and quality", when: "2026-11" }],
     evidence: "Not a measure: a practical record for EEG cap fitting and recording quality, read alongside hair_type.",
-    decisions: ["D-98", "D-99"],
+    decisions: ["D-98", "D-99", "D-107", "D-108"],
   },
   ybm_hearing: {
     kind: "existing_items",

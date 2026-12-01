@@ -23,7 +23,9 @@ export function MultiChoice({ item, scale, value, onAnswer }: ControlProps) {
   // single-choice grid is; any number can be ticked.
   if (scale.options.some((o) => o.illustration)) {
     return (
-      <div className="tile-grid" role="group" aria-label={item.stem.text}>
+      // A long set (hairstyle has 19) is laid out denser, and wider than the
+      // text column, so it still fits one iPad screen (D-108).
+      <div className={`tile-grid${scale.options.length > 12 ? " dense" : ""}`} role="group" aria-label={item.stem.text}>
         {hint}
         {scale.options.map((o) => {
           const on = selected.includes(o.code);
@@ -34,10 +36,14 @@ export function MultiChoice({ item, scale, value, onAnswer }: ControlProps) {
               role="checkbox"
               aria-checked={on}
               aria-label={o.description ? `${o.label} — ${o.description}` : o.label}
-              className={`tile${on ? " selected" : ""}`}
+              className={`tile${on ? " selected" : ""}${o.illustration ? "" : " plain"}`}
               onClick={() => toggle(o.code)}
             >
-              <span className="tile-art">{o.illustration && <Illustration token={o.illustration} />}</span>
+              {o.illustration && (
+                <span className="tile-art">
+                  <Illustration token={o.illustration} />
+                </span>
+              )}
               <span className="tile-label">{o.label}</span>
               {o.description && <span className="tile-desc">{o.description}</span>}
               {on && (

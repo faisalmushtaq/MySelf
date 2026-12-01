@@ -799,8 +799,10 @@ if (command === "list") {
       const item = findQuestion(draft, itemKey)?.item ?? fail(`There is no question “${itemKey}” in the draft.`);
       const scale = item.scale ? draft.scales[item.scale] : undefined;
       const option = scale?.options.find((o) => o.label === from) ?? fail(`${itemKey} has no option “${from}”.`);
-      console.log(`  ${itemKey}: option ${option.code} “${from}” now reads “${to}” (same value)`);
-      return updateOption(draft, itemKey, option.code, { label: to }).draft;
+      // --label: the line under the option (its description), changed with its words.
+      const description = (flag("label") ?? "").trim();
+      console.log(`  ${itemKey}: option ${option.code} “${from}” now reads “${to}”${description ? ` (“${description}”)` : ""} (same value)`);
+      return updateOption(draft, itemKey, option.code, description ? { label: to, description } : { label: to }).draft;
     },
     `Option ${itemKey}: “${to}”`,
   );
@@ -830,10 +832,31 @@ if (command === "list") {
   // A section's questions in the order given (every one, by ID); locked questionnaires move whole.
   const study = studyArg();
   const surveyId = surveyArg();
-  const sectionKey = flag("section") ?? fail("Say which section with --section.");
   const order = (flag("order") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-  if (order.length === 0) fail("Give the order with --order (question IDs, comma-separated).");
-  await editDraft(study, surveyId, (draft) => reorderSection(draft, sectionKey, order).draft, `Reorder “${sectionKey}”`);
+  if (flag("item")) {
+    // A question's answer options in the order given (--item, --order as every option's value); values do not change.
+    const itemKey = flag("item");
+    await editDraft(
+      study,
+      surveyId,
+      (draft) => {
+        const item = findQuestion(draft, itemKey)?.item ?? fail(`There is no question “${itemKey}” in the draft.`);
+        const have = draft.scales[item.scale].options.map((o) => String(o.code));
+        if (order.length !== have.length || new Set(order).size !== order.length || order.some((c) => !have.includes(c))) {
+          fail(`--order must name each option's value once. The options are: ${have.join(", ")}.`);
+        }
+        let d = draft;
+        order.forEach((code, index) => (d = moveOption(d, itemKey, Number(code), index).draft));
+        console.log(`  options now: ${d.scales[item.scale].options.map((o) => `${o.code} “${o.label}”`).join(", ")}`);
+        return d;
+      },
+      `Option order on ${itemKey}`,
+    );
+  } else {
+    const sectionKey = flag("section") ?? fail("Say which section with --section.");
+    if (order.length === 0) fail("Give the order with --order (question IDs, comma-separated).");
+    await editDraft(study, surveyId, (draft) => reorderSection(draft, sectionKey, order).draft, `Reorder “${sectionKey}”`);
+  }
 } else if (command === "retitle") {
   // The survey's title (participants see it), on its draft and its Studio listing.
   const study = studyArg();

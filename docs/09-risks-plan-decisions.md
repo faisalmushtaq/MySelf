@@ -1796,3 +1796,39 @@ the line under the label (text), a picture (field) and where it goes (after).
 In the YBM and break study drafts.
 
 **Ethics.** A minor change, covered by the chair's clearance (D-90).
+
+### Hairstyle: the fuller set, in families (2026-12-01, D-108)
+
+**Asked.** The PI: the list still misses common styles; add them all, make the
+pictures smaller if needed, and put them in an order that makes sense.
+
+**Decided.** Six more picture tiles, codes 14-19: afro; half up, half down;
+high bun or top knot; puffs or two buns; one or two plaits; bantu knots. With
+D-107's "Cornrows into twists" that is 18 pictured styles and "Something
+else". Shown least hair to most, in families: very short; loose or down, afro,
+half up; ponytail, high bun, puffs, plaits, bantu knots; thick cornrows, thin
+cornrows, cornrows into twists; box braids, twists, locs; a weave, extensions,
+a wig; something else. Codes stay in the order options were added, so the
+order shown is not the order of the codes.
+
+**Three options are narrower from this version, and the data must be read
+that way.** Under 26.0.0 (pictures first live): 1 "Loose or out" included an
+afro, now 14, and reads "Loose or down"; 2 "Tied up" (ponytail, bun or puff)
+now reads "Ponytail", with high buns 16 and puffs 17; 5 "Braids" included
+plaits, now 18, and reads "Box braids". The "tied" picture is redrawn as a
+ponytail. `scale.hairstyle_worn` 1.1.0 records this in its scoring note.
+
+**Beads and clips.** A separate yes/no straight after, `hair_accessories`
+(module `ybm_hair_accessories`): "Do you have beads, clips or other hard
+accessories in your hair today?"
+
+**Fit.** A pictured set of more than 12 is laid out denser (46px pictures,
+smaller type) and wider than the text column, and an option with no picture
+is a slim bar beneath. All 19 fit without scrolling on 10.2" and 10.9" iPads
+either way up and an iPad mini upright; an iPad mini sideways runs about 60px
+over, and phones scroll, as before. Head coverings are still not asked (D-98).
+
+**Tools.** studio-ops: `relabel-option` takes the line under an option
+(label); `reorder` with item orders a question's options by value.
+
+**Ethics.** A minor change, covered by the chair's clearance (D-90).

@@ -1123,6 +1123,52 @@ input[type="range"] {
   grid-column: 1 / -1;
 }
 
+/* A long pictured set (D-108): smaller pictures and type, and the grid runs
+   wider than the 720px text column, out to the screen's own side padding, so
+   19 hairstyles fit an iPad without scrolling. On a phone it is the column. */
+.tile-grid.dense {
+  --grid-width: min(calc(100vw - 2 * var(--inset, 1.75rem)), 66rem);
+  width: var(--grid-width);
+  max-width: none;
+  margin-inline: calc((100% - var(--grid-width)) / 2);
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.5rem;
+}
+
+.tile-grid.dense .tile {
+  padding: 0.5rem 0.3rem 0.55rem;
+  gap: 0.15rem;
+}
+
+.tile-grid.dense .tile-art {
+  width: 46px;
+  height: 46px;
+}
+
+.tile-grid.dense .tile-label {
+  font-size: 0.9rem;
+  line-height: 1.1;
+}
+
+.tile-grid.dense .tile-desc {
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+/* An option with no picture ("Something else") is a slim bar under the
+   pictures rather than an empty tile on a row of its own. */
+.tile-grid.dense .tile.plain {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  justify-content: center;
+}
+
+.tile-grid.dense .tile-tick {
+  top: 0.2rem;
+  right: 0.35rem;
+  font-size: 0.9rem;
+}
+
 .tile-label {
   font-family: var(--font-ui);
   font-size: 1.1rem;

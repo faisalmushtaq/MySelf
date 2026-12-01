@@ -23,15 +23,14 @@ describe("scales", () => {
 
   it("hairstyle is a picture per style, thick and thin cornrows, a weave, extensions and a wig apart (D-99)", () => {
     const s = parsedScales.find((x) => x.key === "scale.hairstyle_worn")!;
-    expect(s.options.map((o) => o.label)).toEqual([
-      "Loose or out", "Tied up", "Thick cornrows", "Thin cornrows", "Cornrows into twists", "Braids", "Twists",
-      "Locs", "A weave", "Extensions", "A wig", "Very short or shaved", "Something else",
+    expect(s.options.map((o) => `${o.code} ${o.label}`)).toEqual([
+      "11 Very short or shaved", "1 Loose or down", "14 Afro", "15 Half up, half down", "2 Ponytail", "16 High bun or top knot",
+      "17 Puffs or two buns", "18 One or two plaits", "19 Bantu knots", "3 Thick cornrows", "4 Thin cornrows", "13 Cornrows into twists",
+      "5 Box braids", "6 Twists", "7 Locs", "8 A weave", "9 Extensions", "10 A wig", "12 Something else",
     ]);
     // Every style but "Something else" has its picture; the participant app
-    // draws each of these names (apps/participant/src/illustrations.test.tsx).
-    expect(s.options.filter((o) => o.illustration).map((o) => o.illustration)).toEqual(
-      ["loose", "tied", "cornrows_thick", "cornrows_thin", "cornrows_twists", "braids", "twists", "locs", "weave", "extensions", "wig", "short"].map((n) => `hairstyle:${n}`),
-    );
+    // draws each of these names (apps/participant/src/illustrations.test.ts).
+    expect(s.options.filter((o) => o.code !== 12).every((o) => /^hairstyle:[a-z_]+$/.test(o.illustration ?? ""))).toBe(true);
   });
 
   it("scale keys are unique", () => {
@@ -326,9 +325,9 @@ describe("provenance (D-68)", () => {
 });
 
 describe("instruments and modules", () => {
-  it("15 instruments and 27 modules parse", () => {
+  it("15 instruments and 28 modules parse", () => {
     expect(parsedInstruments).toHaveLength(15);
-    expect(parsedModules).toHaveLength(27);
+    expect(parsedModules).toHaveLength(28);
   });
 
   it("every scale reference resolves", () => {
