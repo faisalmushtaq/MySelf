@@ -2750,3 +2750,59 @@ input[type="range"] {
   text-align: left;
   line-height: 1.6;
 }
+
+/* ── Withdrawal on the day (D-109) ─────────────────────────────────────── */
+/* Set apart from "End the sitting", which keeps the answers: below a rule,
+   an outlined button that only opens the confirmation, never deletes. */
+.wrapup-withdraw {
+  border-top: 1px solid var(--hairline);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+}
+.wrapup-withdraw p {
+  margin: 0 0 0.75rem;
+}
+.wrapup-delete-open {
+  min-height: 44px;
+  border-radius: 999px;
+  padding: 0.4rem 1.2rem;
+  border: 1px solid var(--warn);
+  background: none;
+  color: var(--warn);
+  font-weight: 600;
+  cursor: pointer;
+}
+.wrapup-delete {
+  min-height: 44px;
+  border-radius: 999px;
+  padding: 0.4rem 1.2rem;
+  border: none;
+  background: var(--warn);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wrapup-delete:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.wrapup-confirm {
+  display: grid;
+  gap: 0.4rem;
+  margin: 1rem 0;
+  font-weight: 600;
+}
+.wrapup-confirm input {
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  letter-spacing: 0.08em;
+  max-width: 14rem;
+}
+.withdrawn-note {
+  font-size: 0.85rem;
+  color: var(--muted);
+  max-width: 52ch;
+}

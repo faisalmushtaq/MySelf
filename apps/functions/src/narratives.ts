@@ -176,7 +176,9 @@ export async function storeNarrative(
   const sitting = db.doc(paths.session(study, run.sessionId));
 
   await db.runTransaction(async (tx) => {
-    const [held, sat] = await tx.getAll(ref, sitting);
+    const [held, sat, withdrawn] = await tx.getAll(ref, sitting, db.doc(paths.withdrawal(study, run.sessionId)));
+    // A sitting withdrawn on the day (D-109) takes nothing more under its id.
+    if (withdrawn?.exists) throw new RelayError(409, "auth", "that sitting was withdrawn and deleted; nothing more is stored for it");
     const claim = sessionClaimRefusal(caller, held?.data()?.["uid"], sat?.data()?.["deviceId"]);
     if (claim) throw new RelayError(409, "auth", claim);
 

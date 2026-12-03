@@ -216,6 +216,24 @@ export interface StoredSessionCounts {
   quarantined: number;
 }
 
+/**
+ * A sitting withdrawn on this iPad whose notice the study has not yet
+ * confirmed (D-109). It is what is left of the sitting here: its id, its study
+ * code and how far it had got. No answers. Deleted once the study confirms.
+ */
+export interface WithdrawalRow {
+  sessionId: string;
+  study?: string;
+  studyCode: string;
+  surveyId?: string;
+  releaseKey: string;
+  answered: number;
+  total: number;
+  withdrawnAt: string;
+  /** Set when the study refused the notice for good, so it is not sent for ever. */
+  refused?: string;
+}
+
 class MySelfDb extends Dexie {
   sessions!: EntityTable<SessionRow, "sessionId">;
   events!: EntityTable<EventRow, "eventId">;
@@ -229,6 +247,7 @@ class MySelfDb extends Dexie {
   /** Release state rows and the selection row: both keyed by `id`, no index added (see version 5). */
   release_state!: EntityTable<ReleaseStateRow | SelectionRow, "id">;
   guards!: EntityTable<GuardRow, "id">;
+  withdrawals!: EntityTable<WithdrawalRow, "sessionId">;
 
   constructor() {
     super("myself");
@@ -330,6 +349,24 @@ class MySelfDb extends Dexie {
       releases: "hash, cachedAt",
       release_state: "id",
       guards: "id",
+    });
+    /**
+     * Version 7: withdrawals waiting to be sent (D-109). ONLY ADDS A TABLE, for
+     * the reason version 4 spells out; every existing table is restated unchanged.
+     */
+    this.version(7).stores({
+      sessions: "sessionId, participantCode, state, updatedAt",
+      events: "eventId, sessionId, [sessionId+seq]",
+      device: "id",
+      install: "id",
+      sync_state: "sessionId, nextAttemptAt, syncedAt, quarantinedAt",
+      receipts: "sessionId, verifiedAt",
+      checkpoints: "sessionId, at",
+      accessibility: "id, updatedAt",
+      releases: "hash, cachedAt",
+      release_state: "id",
+      guards: "id",
+      withdrawals: "sessionId",
     });
   }
 }
@@ -514,6 +551,9 @@ export function appendEvent(...args: Parameters<typeof appendEventInner>): Promi
   return next;
 }
 
+/** Sittings withdrawn since this page loaded: nothing more is written for them. */
+const withdrawnHere = new Set<string>();
+
 async function appendEventInner(
   session: SessionRow,
   type: string,
@@ -522,9 +562,14 @@ async function appendEventInner(
   currentIndex: number,
   tMono: number,
 ): Promise<void> {
+  // A withdrawn sitting (D-109) takes no more events. Screens still closing
+  // as the sitting is deleted would otherwise write "left this question" for
+  // it, and writing an event puts the sitting's row back.
+  if (withdrawnHere.has(session.sessionId)) return;
   const key = await deviceKey();
   const sealed = payload === undefined ? undefined : await seal(key, payload);
   await db.transaction("rw", db.events, db.sessions, async () => {
+    if (withdrawnHere.has(session.sessionId)) return;
     const seq = session.eventCount;
     const eventRow: EventRow = {
       eventId: `evt_${ulid()}`,
@@ -672,7 +717,63 @@ async function materialise(rows: readonly SessionRow[], complete: boolean): Prom
 }
 
 export async function recordCheckpoint(sessionId: string, events: number, at: string): Promise<void> {
-  await db.checkpoints.put({ sessionId, events, at });
+  // A checkpoint that was in flight when its sitting was withdrawn (D-109)
+  // must not leave a row behind for a sitting this iPad no longer holds.
+  await db.transaction("rw", db.sessions, db.checkpoints, async () => {
+    if (await db.sessions.get(sessionId)) await db.checkpoints.put({ sessionId, events, at });
+  });
+}
+
+/**
+ * Withdraw a sitting on this iPad (D-109): delete it and everything kept
+ * about it here, and leave only the notice to send to the study.
+ *
+ * ONE TRANSACTION, so there is no state in which the answers are gone and the
+ * notice was never written (the study would keep its copy and nobody would
+ * know), nor one in which the notice exists and the answers do too.
+ *
+ * The receipt goes as well: for any other sitting it is kept as evidence of a
+ * handover, but a withdrawn sitting is meant to leave nothing here. The
+ * wrong-date-of-birth count for the code goes when no other sitting on this
+ * iPad uses that code; it exists to guard a sitting that is no longer here.
+ */
+export async function withdrawSession(session: SessionRow, counts: { answered: number; total: number }, now = new Date()): Promise<WithdrawalRow> {
+  const row: WithdrawalRow = {
+    sessionId: session.sessionId,
+    ...(session.study === undefined ? {} : { study: session.study }),
+    studyCode: session.participantCode,
+    ...(session.surveyId === undefined ? {} : { surveyId: session.surveyId }),
+    releaseKey: session.releaseKey,
+    answered: counts.answered,
+    total: counts.total,
+    withdrawnAt: now.toISOString(),
+  };
+  // Before the delete, so a write queued behind it finds the sitting already withdrawn.
+  withdrawnHere.add(session.sessionId);
+  await db.transaction("rw", [db.sessions, db.events, db.sync_state, db.checkpoints, db.receipts, db.guards, db.withdrawals], async () => {
+    await db.withdrawals.put(row);
+    await db.events.where("sessionId").equals(session.sessionId).delete();
+    await db.sessions.delete(session.sessionId);
+    await db.sync_state.delete(session.sessionId);
+    await db.checkpoints.delete(session.sessionId);
+    await db.receipts.delete(session.sessionId);
+    const others = await db.sessions.where("participantCode").equals(session.participantCode).count();
+    if (others === 0) await db.guards.delete(resumeGuardId(session.participantCode));
+  });
+  return row;
+}
+
+/** Notices still to send: not yet confirmed, and not refused for good. */
+export async function pendingWithdrawals(): Promise<WithdrawalRow[]> {
+  return (await db.withdrawals.toArray()).filter((row) => !row.refused);
+}
+
+export async function clearWithdrawal(sessionId: string): Promise<void> {
+  await db.withdrawals.delete(sessionId);
+}
+
+export async function refuseWithdrawal(sessionId: string, reason: string): Promise<void> {
+  await db.withdrawals.update(sessionId, { refused: reason });
 }
 
 export async function markSessionSyncing(sessionId: string): Promise<void> {

@@ -7,6 +7,11 @@ import { useState } from "react";
  * not reached are recorded as such, and the sitting is marked as ended by a
  * researcher, with the reason, so the dashboard can tell it apart from someone
  * who walked away.
+ *
+ * And the withdrawal on the day (D-109): a participant who stops and wants
+ * what they answered removed. A second screen, a typed word and a separate
+ * button, because it deletes a sitting for good and sits two taps from
+ * "End the sitting", which keeps it.
  */
 
 export const WRAP_UP_REASONS = [
@@ -27,10 +32,63 @@ export interface WrapUpPanelProps {
   onCancel: () => void;
   /** Pause instead (D-73): headsets going on, say. */
   onPause: () => void;
+  /** End the sitting and delete what was answered (D-109): a withdrawal on the day. */
+  onWithdraw: () => void;
 }
 
-export function WrapUpPanel({ answered, total, busy, onEnd, onCancel, onPause }: WrapUpPanelProps) {
+/** What a researcher types to confirm a deletion, so a stray tap cannot do it. */
+export const WITHDRAW_WORD = "DELETE";
+
+export function WrapUpPanel({ answered, total, busy, onEnd, onCancel, onPause, onWithdraw }: WrapUpPanelProps) {
   const [reason, setReason] = useState<WrapUpReason>("time");
+  const [deleting, setDeleting] = useState(false);
+  const [typed, setTyped] = useState("");
+  if (deleting) {
+    return (
+      <div className="wrapup-overlay" role="dialog" aria-modal="true" aria-labelledby="withdraw-title">
+        <div className="wrapup-card">
+          <h2 id="withdraw-title">Delete this participant&rsquo;s answers?</h2>
+          <p>
+            Only do this if the participant has asked for their answers to be removed. The {answered} answers given in this sitting, with the name, date of
+            birth and address, are deleted from this iPad now, and from the study&rsquo;s records as soon as this iPad is online.
+          </p>
+          <p>
+            <strong>This cannot be undone.</strong> They can still take part later: starting again with their code begins a new survey from the first
+            question.
+          </p>
+          <label className="wrapup-confirm">
+            Type {WITHDRAW_WORD} to confirm
+            <input
+              type="text"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              autoCapitalize="characters"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
+              disabled={busy}
+            />
+          </label>
+          <div className="wrapup-actions">
+            <button
+              type="button"
+              className="wrapup-back"
+              onClick={() => {
+                setDeleting(false);
+                setTyped("");
+              }}
+              disabled={busy}
+            >
+              Go back, keep the answers
+            </button>
+            <button type="button" className="wrapup-delete" onClick={onWithdraw} disabled={busy || typed.trim().toUpperCase() !== WITHDRAW_WORD}>
+              {busy ? "Deleting…" : "Delete their answers"}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="wrapup-overlay" role="dialog" aria-modal="true" aria-labelledby="wrapup-title">
       <div className="wrapup-card">
@@ -60,7 +118,7 @@ export function WrapUpPanel({ answered, total, busy, onEnd, onCancel, onPause }:
         </fieldset>
         {reason === "participant_stopped" || reason === "distress" ? (
           <p className="hint">
-            Their answers are kept. If they want them removed, that is a withdrawal: email the research team with their name and date of birth.
+            Their answers are kept. If they want them removed, use &ldquo;Delete their answers&rdquo; below instead.
           </p>
         ) : null}
         <div className="wrapup-actions">
@@ -69,6 +127,15 @@ export function WrapUpPanel({ answered, total, busy, onEnd, onCancel, onPause }:
           </button>
           <button type="button" className="wrapup-end" onClick={() => onEnd(reason)} disabled={busy}>
             {busy ? "Ending…" : "End the sitting"}
+          </button>
+        </div>
+        <div className="wrapup-withdraw">
+          <p>
+            <strong>Do they want their answers removed?</strong> This ends the sitting and deletes everything they answered. They can start again another
+            time.
+          </p>
+          <button type="button" className="wrapup-delete-open" onClick={() => setDeleting(true)} disabled={busy}>
+            Delete their answers…
           </button>
         </div>
       </div>

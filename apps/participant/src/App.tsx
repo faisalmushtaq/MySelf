@@ -6,6 +6,7 @@ import {
   accessibilityPreferences,
   appendEvent,
   completeSession,
+  withdrawSession,
   clearBackoff,
   countStoredSessions,
   createSession,
@@ -32,7 +33,7 @@ import {
   DEFAULT_ACCESSIBILITY_PREFERENCES,
   type AccessibilityPreferences,
 } from "./lib/accessibility.js";
-import { checkpointRunningSessions, synchroniseCompletedSessions } from "./lib/sync.js";
+import { checkpointRunningSessions, synchroniseCompletedSessions, synchroniseWithdrawals } from "./lib/sync.js";
 import { currentDevice, syncAvailable, syncTarget } from "./lib/device.js";
 import { moduleCredential } from "./lib/narrative.js";
 import { updates } from "./lib/updates.js";
@@ -69,6 +70,7 @@ import { FinishScreen } from "./screens/FinishScreen.js";
 import { EndedScreen, supportFrom } from "./screens/EndedScreen.js";
 import { PausedScreen } from "./screens/PausedScreen.js";
 import { WrapUpPanel, type WrapUpReason } from "./screens/WrapUpPanel.js";
+import { WithdrawnScreen } from "./screens/WithdrawnScreen.js";
 import { HandoverPanel } from "./screens/HandoverPanel.js";
 import { PaceScreen } from "./screens/PaceScreen.js";
 import { SaveFailedScreen } from "./screens/SaveFailedScreen.js";
@@ -109,6 +111,8 @@ type Phase =
   | { kind: "finished"; session: SessionRow }
   /** A researcher ended the sitting before the end (D-70): thanks, then the next person. */
   | { kind: "ended"; session: SessionRow }
+  /** A researcher deleted the sitting at the participant's request (D-109). No sitting: it is gone. */
+  | { kind: "withdrawn"; confirmed: boolean }
   /** A researcher paused the sitting (D-73): nothing of it shown until "Carry on". */
   | { kind: "paused"; session: SessionRow; index: number }
   /**
@@ -735,6 +739,17 @@ export default function App({ initial, initialRuntime }: { initial: Startup; ini
   }, [online, device, phase.kind]);
 
   /**
+   * Withdrawals the study has not confirmed yet (D-109) are sent whenever the
+   * iPad is online and the screen changes, whatever screen that is: the
+   * sitting they concern is already gone from here, and the study's copy
+   * should not outlast it by longer than the connection takes to come back.
+   */
+  useEffect(() => {
+    if (!online || !device) return;
+    void synchroniseWithdrawals().catch(() => undefined);
+  }, [online, device, phase.kind]);
+
+  /**
    * And one when the sitting ends, before anything is queued.
    *
    * The gap this closes: a participant who finishes and hands the iPad straight
@@ -1134,7 +1149,7 @@ export default function App({ initial, initialRuntime }: { initial: Startup; ini
    *  returning to a question is visible in the log rather than inferred. */
   const enterItem = useCallback(
     (index: number) => {
-      if (phase.kind === "start" || phase.kind === "finished" || phase.kind === "ended" || phase.kind === "verify") return;
+      if (phase.kind === "start" || phase.kind === "finished" || phase.kind === "ended" || phase.kind === "withdrawn" || phase.kind === "verify") return;
       const key = unitKeyOf(index);
       if (!key) return;
       const { visit, returning, tooFastMs } = timing.current.enter(key, wordsAt(index));
@@ -1146,7 +1161,7 @@ export default function App({ initial, initialRuntime }: { initial: Startup; ini
   /** Close a viewing of an item, recording how long it was on screen. */
   const leaveItem = useCallback(
     async (index: number, answered: boolean) => {
-      if (phase.kind === "start" || phase.kind === "finished" || phase.kind === "ended" || phase.kind === "verify") return;
+      if (phase.kind === "start" || phase.kind === "finished" || phase.kind === "ended" || phase.kind === "withdrawn" || phase.kind === "verify") return;
       const key = unitKeyOf(index);
       if (!key) return;
       const payload = timing.current.leave(key, answered);
@@ -1374,7 +1389,7 @@ export default function App({ initial, initialRuntime }: { initial: Startup; ini
   const pausedIdle = useMemo(() => (sittingStartedAt ? sittingIdle(PAUSED_IDLE, sittingStartedAt) : PAUSED_IDLE), [sittingStartedAt]);
   const idlePolicy: IdlePolicy | null = saveError
     ? null
-    : phase.kind === "finished" || phase.kind === "ended" || phase.kind === "review" || phase.kind === "verify" || phase.kind === "confirm" || (phase.kind === "running" && phase.fromReview)
+    : phase.kind === "finished" || phase.kind === "ended" || phase.kind === "withdrawn" || phase.kind === "review" || phase.kind === "verify" || phase.kind === "confirm" || (phase.kind === "running" && phase.fromReview)
       ? HAND_BACK_IDLE
       : phase.kind === "running" || phase.kind === "checkin" || phase.kind === "pace"
         ? surveyIdle
@@ -1458,6 +1473,32 @@ export default function App({ initial, initialRuntime }: { initial: Startup; ini
     [persist, closeStaffPanel, runtime],
   );
 
+  /**
+   * Delete the sitting at the participant's request (D-109): gone from this
+   * iPad in one write, then the study is told at once, and again on every
+   * pass until it confirms. Nothing is appended to the log first: there is
+   * no log afterwards to hold it.
+   */
+  const withdrawSitting = useCallback(async () => {
+    const now = phaseRef.current;
+    if (now.kind !== "running" && now.kind !== "checkin" && now.kind !== "pace") return;
+    setWrapUpBusy(true);
+    try {
+      const counts = wrapUpCounts();
+      const gone = await persist(async () => {
+        await withdrawSession(now.session, counts);
+      });
+      if (!gone) return;
+      const report = await synchroniseWithdrawals().catch(() => ({ confirmed: 0, waiting: 1 }));
+      closeStaffPanel();
+      const next: Phase = { kind: "withdrawn", confirmed: report.waiting === 0 };
+      phaseRef.current = next;
+      setPhase(next);
+    } finally {
+      setWrapUpBusy(false);
+    }
+  }, [persist, closeStaffPanel, runtime]);
+
   /** How far the sitting got, for the wrap-up and its record: answered questions, of those it has. */
   function wrapUpCounts(): { answered: number; total: number } {
     let answered = 0;
@@ -1480,6 +1521,7 @@ export default function App({ initial, initialRuntime }: { initial: Startup; ini
       case "confirm":
       case "finished":
       case "ended":
+      case "withdrawn":
         handover();
         return;
       case "review":
@@ -1748,7 +1790,7 @@ export default function App({ initial, initialRuntime }: { initial: Startup; ini
 
       {/* The researcher's way out of a sitting that has run out of time (D-70). Over the survey, which stays as it was. */}
       {(phase.kind === "running" || phase.kind === "checkin" || phase.kind === "pace") && wrapUpOpen && (
-        <WrapUpPanel {...wrapUpCounts()} busy={wrapUpBusy} onEnd={(reason) => void endSitting(reason)} onCancel={cancelWrapUp} onPause={pauseSitting} />
+        <WrapUpPanel {...wrapUpCounts()} busy={wrapUpBusy} onEnd={(reason) => void endSitting(reason)} onCancel={cancelWrapUp} onPause={pauseSitting} onWithdraw={() => void withdrawSitting()} />
       )}
 
       {phase.kind === "pace" && (
@@ -1833,6 +1875,7 @@ export default function App({ initial, initialRuntime }: { initial: Startup; ini
         // The survey's own finish text, which says where to get support; its first paragraph (the thanks) is said above.
         <EndedScreen onDone={handover} support={supportFrom(manifest.composition.screens["finish"]?.body.text)} />
       )}
+      {phase.kind === "withdrawn" && <WithdrawnScreen confirmed={phase.confirmed} onDone={handover} />}
       {phase.kind === "paused" && <PausedScreen onCarryOn={carryOnFromPause} />}
 
       {idle.stage.kind === "warning" && (

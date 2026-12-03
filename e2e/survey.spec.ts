@@ -940,6 +940,61 @@ test.describe("a shared iPad", () => {
     await expect(page.locator(".screen.start")).toBeVisible();
   });
 
+  test("a researcher deletes a sitting at the participant's request: nothing of it is left, and the code can start again (D-109)", async ({ page }) => {
+    test.slow();
+    await startSitting(page);
+    await walkPastDateOfBirth(page);
+    expect(await countRows(page, "events")).toBeGreaterThan(0);
+    expect(await sessionStates(page)).toEqual(["in_progress"]);
+
+    const bar = page.locator(".survey .segments");
+    for (let i = 0; i < 5; i += 1) await bar.click();
+    const card = page.locator(".wrapup-card");
+    await card.getByRole("button", { name: "Delete their answers…" }).click();
+    await expect(card).toContainText("This cannot be undone.");
+
+    // Nothing is deleted until the word is typed; backing out keeps the sitting.
+    const confirm = card.getByRole("button", { name: "Delete their answers" });
+    await expect(confirm).toBeDisabled();
+    await card.getByRole("textbox").fill("delet");
+    await expect(confirm).toBeDisabled();
+    await card.getByRole("button", { name: "Go back, keep the answers" }).click();
+    await expect(card).toContainText("End this sitting?");
+    expect(await sessionStates(page)).toEqual(["in_progress"]);
+
+    await card.getByRole("button", { name: "Delete their answers…" }).click();
+    await card.getByRole("textbox").fill("DELETE");
+    await confirm.click();
+    await expect(page.locator(".screen.finish")).toContainText("Your answers have been deleted");
+
+    // Gone from the iPad: the sitting, every answer, and its upload bookkeeping.
+    // What is left is one notice for the study, which holds no answers.
+    for (const table of ["sessions", "events", "sync_state", "checkpoints", "receipts"]) expect(await countRows(page, table), table).toBe(0);
+    expect(await countRows(page, "withdrawals")).toBe(1);
+    // Screens that were closing as it was deleted have not written it back.
+    await page.waitForTimeout(1_500);
+    expect(await countRows(page, "sessions")).toBe(0);
+    expect(await countRows(page, "events")).toBe(0);
+
+    await page.getByRole("button", { name: "Ready for the next person" }).click();
+    await expect(page.locator(".screen.start")).toBeVisible();
+
+    // There is nothing to carry on…
+    await chooseCarryOn(page);
+    const check = page.locator(".screen.dob-check");
+    await expect(check).toContainText("To carry on, enter your first name and your date of birth");
+    await check.locator("input.first-name").fill("1");
+    await chooseDate(check, "2012-05-14");
+    await check.getByRole("button", { name: "Carry on" }).click();
+    await expect(check.locator(".error")).toContainText("couldn't find");
+    await expect(page.locator(".survey")).toHaveCount(0);
+
+    // …and the same code starts a new survey from the first screen.
+    await startSitting(page);
+    await expect(page.locator(".survey-body h1")).toContainText("Yorkshire Brain Map School Workshop");
+    expect(await sessionStates(page)).toEqual(["in_progress"]);
+  });
+
   test("hands a finished sitting back after two idle minutes, and the review list goes with it", async ({ page }) => {
     test.slow();
     await installClock(page);

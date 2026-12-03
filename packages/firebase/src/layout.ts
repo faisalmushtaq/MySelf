@@ -60,6 +60,15 @@ export const paths = {
   devices: (study: string) => `studies/${study}/devices`,
   device: (study: string, deviceId: string) => `studies/${study}/devices/${deviceId}`,
   quarantine: (study: string) => `studies/${study}/quarantine`,
+  /**
+   * Sittings withdrawn on the day (D-109): one stub per sitting, keyed by the
+   * sitting's own id and holding no answers. While it exists, nothing under
+   * that id is stored again, so a late upload cannot bring a deleted sitting
+   * back. Keyed by the SITTING, never the participant or their code: someone
+   * who withdrew can start a new survey later, which is a new sitting.
+   */
+  withdrawals: (study: string) => `studies/${study}/withdrawals`,
+  withdrawal: (study: string, sessionId: string) => `studies/${study}/withdrawals/${sessionId}`,
   audit: (study: string) => `studies/${study}/audit`,
 
   /**

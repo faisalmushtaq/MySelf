@@ -245,6 +245,16 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      // ── Withdrawals on the day (D-109) ──────────────────────────────────
+      // A stub per withdrawn sitting, with no answers in it. Written and
+      // removed only by the function that deletes the sitting, so that no
+      // client can mark a sitting withdrawn (which stops it being stored) or
+      // unmark one (which would let a deleted sitting be stored again).
+      match /withdrawals/{sessionId} {
+        allow read: if readsRawSittings();
+        allow write: if false;
+      }
+
       // ── Corrections and twin splits ─────────────────────────────────────
       // Both change who a sitting belongs to, so both are researcher-level and
       // both are append-then-withdraw rather than edit-in-place: the history of
