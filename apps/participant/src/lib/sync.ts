@@ -1,5 +1,9 @@
 import {
+  clearWithdrawal,
   completedSessionsForSync,
+  pendingWithdrawals,
+  refuseWithdrawal,
+  type WithdrawalRow,
   markSessionQuarantined,
   markSessionSyncFailed,
   markSessionSynced,
@@ -209,6 +213,73 @@ async function drain(storage: SyncPersistence, options: SyncOptions): Promise<Sy
   }
 
   return { outcomes, synced, failed, quarantined };
+}
+
+/**
+ * Send the study every withdrawal it has not confirmed (D-109).
+ *
+ * The sitting is already gone from this iPad; this is what makes the study's
+ * copy go too, so it is tried at once and then on every pass until the study
+ * says it has done it. Deliberately outside the upload lock: a notice sends no
+ * sitting, so it cannot race one, and it must not wait behind a slow upload.
+ * The study copes with either order (a copy that lands first is deleted by
+ * the notice; one that lands after is refused).
+ *
+ * A notice the study refuses for good (it names a sitting another iPad
+ * filed) is marked and not sent again; anything else is tried next time.
+ */
+export interface WithdrawalStore {
+  target(): Promise<SyncTarget | null>;
+  pending(): Promise<WithdrawalRow[]>;
+  confirmed(sessionId: string): Promise<void>;
+  refused(sessionId: string, reason: string): Promise<void>;
+}
+
+const withdrawalStore: WithdrawalStore = { target: syncTarget, pending: pendingWithdrawals, confirmed: clearWithdrawal, refused: refuseWithdrawal };
+
+export interface WithdrawalReport {
+  confirmed: number;
+  waiting: number;
+}
+
+export async function synchroniseWithdrawals(options: Pick<SyncOptions, "transport" | "timeoutMs"> & { storage?: WithdrawalStore } = {}): Promise<WithdrawalReport> {
+  const storage = options.storage ?? withdrawalStore;
+  const pending = await storage.pending();
+  if (pending.length === 0) return { confirmed: 0, waiting: 0 };
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return { confirmed: 0, waiting: pending.length };
+  const target = await storage.target();
+  if (!target) return { confirmed: 0, waiting: pending.length };
+
+  const transport = options.transport ?? fetch;
+  let confirmed = 0;
+  for (const row of pending) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 30_000);
+    try {
+      const { study, refused: _refused, ...notice } = row;
+      const response = await transport(target.url, {
+        method: "POST",
+        headers: { authorization: target.credential, "content-type": "application/json" },
+        body: JSON.stringify({ deviceId: target.installId, sentAt: new Date().toISOString(), ...(study === undefined ? {} : { study }), withdrawals: [notice] }),
+        signal: controller.signal,
+      });
+      const body: unknown = await response.json().catch(() => null);
+      if (response.status === 400 || response.status === 403 || response.status === 422) {
+        await storage.refused(row.sessionId, `the study refused this withdrawal (${response.status})${detailOf(body)}`);
+        continue;
+      }
+      if (!response.ok) continue;
+      const done = isRecord(body) && Array.isArray(body["withdrawn"]) && body["withdrawn"].some((w) => isRecord(w) && w["sessionId"] === row.sessionId && w["withdrawn"] === true);
+      if (!done) continue;
+      await storage.confirmed(row.sessionId);
+      confirmed += 1;
+    } catch {
+      // Offline, timed out, a server error: the notice stays and is sent on the next pass.
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return { confirmed, waiting: pending.length - confirmed };
 }
 
 export interface CheckpointReport {

@@ -14,6 +14,8 @@ import { research } from "./apps.js";
 import { RelayError, type Caller } from "./relay-policy.js";
 import { authenticate, cors } from "./relay.js";
 import { studyForRequest } from "./studies.js";
+import { WITHDRAWN_REASON, withdrawSitting, withdrawalUpload, type WithdrawalOutcome } from "./withdrawals.js";
+import { getStorage } from "firebase-admin/storage";
 
 /**
  * How many uploads one device may make in a day.
@@ -299,8 +301,13 @@ export async function storeSitting(
     const snap = await tx.get(parentRef);
     const before = snap.exists ? (snap.data() as SessionDoc) : null;
 
+    // Withdrawn on the day (D-109): read here, in the transaction, so a copy
+    // racing the withdrawal either lands first and is deleted by it, or
+    // arrives after and is refused. It can never slip between.
+    if ((await tx.get(db.doc(paths.withdrawal(study, session.sessionId)))).exists) return { conflict: null, before, withdrawn: true };
+
     const conflict = conflictWith(before, doc);
-    if (conflict) return { conflict, before };
+    if (conflict) return { conflict, before, withdrawn: false };
 
     for (const chunk of chunks) {
       tx.set(db.doc(paths.sessionChunk(study, session.sessionId, chunk.index)), chunk satisfies ChunkDoc);
@@ -324,8 +331,14 @@ export async function storeSitting(
     // thing worth knowing is that a collision happened at all.
     const quarantined = before?.quarantined === true;
     tx.set(parentRef, { ...doc, quarantined, receivedAt: now.toISOString() } satisfies SessionDoc, { merge: false });
-    return { conflict: null, before };
+    return { conflict: null, before, withdrawn: false };
   });
+
+  if (verdict.withdrawn) {
+    // Not stored, and never will be: the device stops sending it. Nothing of
+    // it is kept, not even in quarantine.
+    return { sessionId: session.sessionId, stored: false, events: 0, chunks: 0, quarantined: false, retryable: false, reason: WITHDRAWN_REASON };
+  }
 
   if (verdict.conflict) {
     return refuse(db, study, session, deviceId, doc, verdict.before, verdict.conflict, now);
@@ -485,6 +498,28 @@ export const saveSitting = onRequest(
       caller = await authenticate(req.headers.authorization, { allowAnonymous: true, study });
       const refusal = sittingRefusal(caller);
       if (refusal) throw new RelayError(403, "auth", refusal);
+
+      /**
+       * Withdrawals (D-109) come to the same address as the sittings they
+       * undo, from the same iPad with the same credential, so a device that
+       * can file a sitting can always take it back, and there is nothing
+       * extra to deploy or configure for it.
+       */
+      if (Array.isArray((req.body as { withdrawals?: unknown } | undefined)?.withdrawals)) {
+        const notices = withdrawalUpload.safeParse(req.body);
+        if (!notices.success) {
+          const issue = notices.error.issues[0];
+          throw new RelayError(400, "unknown", `that is not a withdrawal this accepts: ${issue?.path.join(".") ?? "body"} ${issue?.message ?? ""}`.trim());
+        }
+        const from = deviceIdFor(caller, notices.data.deviceId);
+        await meterUploads(caller, study.study);
+        const bucket = getStorage().bucket();
+        const withdrawn: WithdrawalOutcome[] = [];
+        for (const notice of notices.data.withdrawals) withdrawn.push(await withdrawSitting(research(), bucket, study.study, notice, from));
+        logger.info("sittings withdrawn", { study: study.study, count: withdrawn.length });
+        res.status(200).json({ withdrawn });
+        return;
+      }
 
       const parsed = sittingUpload.safeParse(req.body);
       if (!parsed.success) {

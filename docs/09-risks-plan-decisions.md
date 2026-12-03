@@ -1832,3 +1832,54 @@ over, and phones scroll, as before. Head coverings are still not asked (D-98).
 (label); `reorder` with item orders a question's options by value.
 
 **Ethics.** A minor change, covered by the chair's clearance (D-90).
+
+### Withdrawal on the day: a researcher deletes a sitting from the iPad (2026-12-03, D-109)
+
+**Asked.** The research team: some children get half way, decide they do not
+want to carry on, and want what they have completed deleted. The PI: true
+deletion, staff only; and bear in mind that the same child may come back later
+that day or another day and complete the survey then.
+
+**Before.** A researcher could end a sitting from the staff panel, which keeps
+the answers; removing them was an email to the team and nothing in the
+platform performed it (docs/14 §2.1). And a half-finished sitting is not only
+on the iPad: a copy is uploaded as the child goes (checkpoints), so deleting on
+the iPad alone would leave the study's copy.
+
+**Decided.**
+- **On the iPad.** The staff panel (five taps on the progress bar) gains
+  "Delete their answers…", below "End the sitting". A second screen says what
+  is deleted and that it cannot be undone, and the researcher types DELETE.
+  The sitting, its whole log, and its upload records are then deleted in one
+  write, leaving only a notice for the study: the sitting's id, the study
+  code, the survey, how far it had got and the time. The participant sees
+  "Your answers have been deleted", with a line for the researcher saying
+  whether the study's copy has gone yet.
+- **To the study.** The notice goes to the same address as sittings, at once
+  and then whenever the iPad is online, until the study confirms. Only the
+  iPad a sitting was answered on can withdraw it.
+- **In the study's database** (`apps/functions/src/withdrawals.ts`). In one
+  transaction the sitting and its chunks are deleted and a stub is written at
+  `studies/{study}/withdrawals/{sessionId}`; then its MyStory run and
+  recordings, any quarantined copy and its twin assignment are deleted. The
+  stub holds no answers: study code, survey, counts, times, device. While it
+  exists nothing is stored under that sitting's id again, so a copy still in
+  flight, or in a handover file, is refused and not kept.
+- **Taking part again.** Everything is keyed by the sitting, never the
+  participant or the code. Starting with the same code afterwards is a new
+  sitting from the first question, stored and counted as any other.
+- **Dashboard** (its docs/02). The summary, review and notes for the sitting
+  are removed and the removal audited; the Overview shows how many sittings
+  were withdrawn on the day. Withdrawn sittings are in no other figure or
+  export.
+
+**Not undone by this.** An export already downloaded keeps what it held. A
+dashboard server that had the study in memory may hold the sitting for up to
+five minutes more. A build with no study configured (the public preview)
+deletes locally and keeps the notice.
+
+**The one-month email route** (consent statement) is unchanged, and still
+done by hand for sittings already handed over.
+
+**Ethics.** This performs, on the day, the withdrawal the consent wording
+already promises; no change to what participants are told or asked.

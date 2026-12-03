@@ -86,6 +86,11 @@ and that would give a false impression of the whole.
 
 ### 2.1 The consent screen promises a withdrawal the platform cannot perform
 
+> **Update 2026-12-03 (D-109):** a withdrawal on the day is now performed by
+> the platform: a researcher deletes the sitting from the iPad, and the
+> study's copy with it. Withdrawal after the day (the email route) is still
+> done by hand.
+
 `packages/library/src/modules.ts:141` asks every participant to agree that:
 
 > "if I choose to withdraw my data by contacting the primary researcher within
