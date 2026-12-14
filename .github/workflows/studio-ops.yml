@@ -31,6 +31,7 @@ name: "Studio: study space housekeeping"
 #   new-study     a new study space (--title), with the default study's Studio list
 #   new-survey    a new, empty survey in a study space (--survey, --title)
 #   no-code       a survey that asks for no participant code (online)
+#   unlock        a protected module, with the reason (--instrument, --text)
 #   retitle       a survey's title; form-label  a questionnaire's form label
 # Without "apply" it is a dry run. Drafts are saved, never published. The
 # repository is public, so are these logs: emails are printed masked.
@@ -41,7 +42,7 @@ on:
       command:
         description: "What to do"
         type: choice
-        options: [list, questions, grant-owners, insert, remove-blocks, archive, restore, reorder, add-option, remove-option, copy-question, show-if, relabel-option, set-provenance, set-lede, set-text, add-info, glossary, set-screen, address-area, address-screen, add-statement, remove-statement, wording, replace-text, dob-ages, new-study, new-survey, no-code, retitle, form-label]
+        options: [list, questions, grant-owners, insert, remove-blocks, archive, restore, reorder, add-option, remove-option, copy-question, show-if, relabel-option, set-provenance, set-lede, set-text, add-info, glossary, set-screen, address-area, address-screen, add-statement, remove-statement, wording, replace-text, dob-ages, new-study, new-survey, no-code, unlock, retitle, form-label]
         default: list
       study:
         description: "Study space id (from list)"

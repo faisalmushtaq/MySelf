@@ -31,6 +31,7 @@ import {
   updateOption,
   updateQuestion,
   updateScreen,
+  unlockModule,
   updateSettings,
   validateDraft,
   validatedFragment,
@@ -55,9 +56,13 @@ import {
  *   no-code --study S --survey V
  *                             the survey asks for no participant code: a survey
  *                             people open by its link on their own device (D-110)
- *   new-survey --study S --survey V --title T
- *                             a new, empty survey in S (a welcome screen and
- *                             nothing published), as the Studio's "New survey"
+ *   new-survey --study S --survey V --title T [--text STUDY/SURVEY@VERSION]
+ *                             a new survey in S, as the Studio's "New survey":
+ *                             empty (a welcome screen), or with --text a copy
+ *                             of that published version; nothing published
+ *   unlock --study S --survey V --instrument I --text REASON
+ *                             a protected (consent or identity) module, so its
+ *                             wording can be edited; the reason is kept
  *   retitle --study S --survey V --title T
  *                             the survey's title, on its draft and in the Studio
  *   form-label --study S --survey V --instrument I --label L
@@ -899,6 +904,22 @@ if (command === "list") {
   } else {
     console.log("  (dry run: run again with apply to create it)");
   }
+} else if (command === "unlock") {
+  // A protected module opened for editing, with the reason kept (as the Studio's Unlock).
+  const study = studyArg();
+  const surveyId = surveyArg();
+  const instrument = flag("instrument") ?? fail("Say which module with --instrument.");
+  const reason = (flag("text") ?? "").trim();
+  await editDraft(
+    study,
+    surveyId,
+    (draft) => {
+      const out = unlockModule(draft, instrument, { by: ACTOR.uid, at: new Date().toISOString(), reason }).draft;
+      console.log(`  ${instrument}: unlocked. Reason: ${reason}`);
+      return out;
+    },
+    `Unlock ${instrument}`,
+  );
 } else if (command === "no-code") {
   // No participant code on the start screen: people open the survey's link on
   // their own phone or computer, and nobody hands out a code (D-110).
@@ -927,11 +948,18 @@ if (command === "list") {
   if (!studies.some((s) => s.study === study)) fail(`There is no study space “${study}”.`);
   const existing = await db.doc(paths.studioSurvey(study, surveyId)).get();
   if (existing.exists) fail(`There is already a survey “${surveyId}” in “${study}”.`);
-  console.log(`New survey “${surveyId}” in “${study}”, titled “${title}”.`);
+  const source = (flag("text") ?? "").trim();
+  let from = null;
+  if (source) {
+    const m = /^([a-z][a-z0-9_]{1,39})\/([a-z][a-z0-9_]{0,63})@(\d+\.\d+\.\d+)$/.exec(source);
+    if (!m) fail(`“${source}” is not STUDY/SURVEY@VERSION, e.g. ybm/ybm_nd2026_standard@28.0.0.`);
+    from = { study: m[1], surveyId: m[2], version: m[3] };
+  }
+  console.log(`New survey “${surveyId}” in “${study}”, titled “${title}”${from ? `, a copy of ${source}` : ""}.`);
   if (apply) {
     const { createSurvey } = await import("./dist/studio/surveys.js");
-    await createSurvey(db, { study, surveyId, title, from: null, actor: ACTOR });
-    console.log("  created, with an empty draft. Nothing is published.");
+    await createSurvey(db, { study, surveyId, title, from, actor: ACTOR });
+    console.log(`  created${from ? ` from ${source}` : ", with an empty draft"}. Nothing is published.`);
   } else {
     console.log("  (dry run: run again with apply to create it)");
   }
