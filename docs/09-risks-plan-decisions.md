@@ -1953,3 +1953,33 @@ permission held, not modifiable.
   default study (`ybm`) has none (docs/16 §11.3 says it needs none), so such
   a link was refused as "no such study in this project". The registry is now
   optional for every survey in the default study.
+
+**Update (2026-12-14): welcome and consent, as built.** The survey
+(`ybm_online_dafi` / `online_dafi`) is a copy of live YBM 28.0.0
+(`new-survey` from a published version), so the welcome, information and
+consent screens are the approved ones, with every other questionnaire
+removed and the DAFI added in a section titled "Being online". Only what is
+untrue online was changed, each with `replace-text`, recorded in the draft's
+history:
+- Welcome: "Yorkshire Brain Map School Workshop" becomes "Yorkshire Brain
+  Map: online questions", and the EEG paragraph is replaced by a line saying
+  the questions are about being online, answered on their own device.
+- "How we look after your information": no EEG recording, iPad or home
+  address; answers go securely to University of Leeds storage; withdrawal
+  "within one month of doing this survey" (was "of the workshop").
+- The questions screen loses "In addition to EEG…"; "Keeping your answers
+  private" asks for name and date of birth only; "Taking part is your
+  choice" says to close the page to stop, about 10 minutes (was 20), and
+  questions go to Dr Sarmad Ali by email.
+- Consent statements: word for word except "name, date of birth and address"
+  becomes "name and date of birth", and "within one month of the workshop"
+  becomes "within one month of completing this survey".
+- The YBM identity module is unlocked with its reason recorded (the address
+  is archived; name and date of birth, which make the participant ID, are
+  unchanged). No participant code. The draft passes the Studio's checks.
+- An earlier draft, `ybm` / `ybm_dafi_online`, made before the move to its
+  own study space, is unpublished and unused.
+
+**Ethics.** These are factual changes to approved consent for a new,
+unsupervised route; they go to the ethics chair with the DAFI before the
+survey is fielded.
