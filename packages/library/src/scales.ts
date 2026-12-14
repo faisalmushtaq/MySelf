@@ -575,6 +575,17 @@ export const asrsFrequency5: ResponseScale = {
   scoringNote: "0 = never, 1 = rarely, 2 = sometimes, 3 = often, 4 = very often, as on the ASRS-5 form.",
 };
 
+/** DAFI frequency answers (D-110), as the DIORA sheet: never (0) … at least every day (4). */
+export const dafiFrequency5: ResponseScale = {
+  key: "scale.dafi_frequency_5",
+  version: "1.0.0",
+  name: "DAFI frequency in the last two weeks, never to at least every day (0-4)",
+  direction: "ascending",
+  options: opts(["Never", "Just once or twice", "A few times a week", "Most days", "At least every day"], 0),
+  scoringNote:
+    "0 = never, 1 = just once or twice, 2 = a few times a week, 3 = most days, 4 = at least every day, as the DAFI user guide codes it. The sheet's labels are lower case, and its first section spells the last 'at least everyday'; shown here with a capital and as 'every day', as its second section has it.",
+};
+
 /**
  * Whether a participant has a condition (D-104; ADHD, or another
  * neurodevelopmental condition), as the break study's team wrote it: a formal
@@ -1477,6 +1488,7 @@ export const allScales: ResponseScale[] = [
   doomscroll7,
   grit5,
   asrsFrequency5,
+  dafiFrequency5,
   aowAiFrequency5,
   aowAiTrust5,
   aowAiVerify5,

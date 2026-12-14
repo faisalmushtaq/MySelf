@@ -1062,6 +1062,123 @@ export const asrs5: InstrumentInput = {
   owner: "ybm",
 };
 
+// ---------------------------------------------------------------------------
+// Digital Activities and Feelings Instrument (DAFI), DIORA (D-110)
+// ---------------------------------------------------------------------------
+
+const DAFI_CITATION =
+  "Digital Activities and Feelings Instrument (DAFI), © 2023 DIORA study (Dynamic Interplay of Online Risk and Resilience in Adolescence), Department of Child & Adolescent Psychiatry, IoPPN, King's College London, and Department of Media & Communications, London School of Economics. Protocol: Kostyrka-Allchorne et al. (2024); theoretical model: Sonuga-Barke et al. (2024).";
+
+const LICENCE_DAFI: LicenceInput = {
+  status: "permission_held",
+  holder: "DIORA study (King's College London and London School of Economics)",
+  modifiable: "no",
+  evidence:
+    "CC BY-NC-SA, research use only, under the DIORA terms of 23 October 2024 (DAFI_TCs_23Oct2024.pdf): acknowledge the DAFI with the citation DIORA provide; tell diora@kcl.ac.uk the results for the DAFI subscales when the research is done; publish nothing using the DAFI before the initial DAFI validation paper is published; consider pooling anonymous data. Permission to use it held through collaboration with the DIORA team (December 2026, D-110).",
+  verified: true,
+};
+
+/** The twenty 'My online activity' statements, in the sheet's order and words. */
+const dafiActivityItems: string[] = [
+  "I did a hobby (e.g. drawing, photography)",
+  "I liked or shared other people’s posts",
+  "I watched some dark or negative content",
+  "I saw people talk about/show ways of physically hurting themselves",
+  "I watched some fun/positive content",
+  "I saw people talk about or show ways of being very thin",
+  "I chatted with family/friends (e.g., SnapChat, WhatsApp)",
+  "I saw a gory or violent image or video",
+  "I chatted online with someone I don’t really know (e.g., WhatsApp, Snapchat, Facetime)",
+  "I did something fun online with family or friends",
+  "I was treated in a hurtful or nasty way",
+  "I saw people talk about or show illegal drugs",
+  "I saw people being hateful to certain groups or individuals (e.g., based on ethnicity, sexuality, religion, etc.)",
+  "I played an online game with other people",
+  "I compared myself with how others look",
+  "I compared myself with how others are doing socially/how popular they are",
+  "I was left out of something my friends were doing online",
+  "I met in person with someone I got to know online",
+  "I saw a sexual image or video",
+  "I saw someone venting/ranting",
+];
+
+/** The twenty-four 'How it made me feel' words, in the sheet's order. */
+const dafiFeelingItems: string[] = [
+  "Attractive", "Calm", "Confident", "Drained", "Hated", "Free", "Helpless", "Hopeful",
+  "Included", "Insecure", "Judged", "Lonely", "Loved", "Overwhelmed", "Recharged", "Rejected",
+  "Safe", "Stressed", "Supported", "Ugly", "Understood", "Upset", "Valued", "Worried",
+];
+
+const dafiActivityQuestion =
+  "In the LAST 2 WEEKS, how often have you done or experienced the following things while you were online (e.g., on your phone, tablet, laptop, game console)?";
+const dafiFeelingQuestion = "How has being online made you feel in THE LAST TWO WEEKS?";
+
+export const dafiActivity: InstrumentInput = {
+  instrument: "dafi_activity",
+  version: "1.0",
+  name: "Digital Activities and Feelings Instrument (DAFI): My online activity",
+  abbreviation: "DAFI-A",
+  construct:
+    "Online activities and experiences in the last two weeks: risky content (7 items), risky interactions (4), leisure activities (3), social engagement (3), social comparisons (3)",
+  citation: DAFI_CITATION,
+  ageRange: { min: 11, max: 120 },
+  licence: LICENCE_DAFI,
+  forms: [
+    {
+      language: "en-GB",
+      label: "DAFI Section 1: My online activity (en-GB), as the DIORA sheet (November 2024)",
+      instructions: `${dafiActivityQuestion} PLEASE SELECT ONE OPTION FOR EACH STATEMENT.`,
+      items: dafiActivityItems.map((text, i) =>
+        row(`q${i + 1}`, `dafi_activity_q${i + 1}`, "", text, "scale.dafi_frequency_5", { lede: { text: dafiActivityQuestion } }),
+      ),
+    },
+  ],
+  subscales: [
+    { key: "risky_content", name: "Risky content", itemKeys: ["q3", "q4", "q8", "q12", "q13", "q19", "q20"] },
+    { key: "risky_interactions", name: "Risky interactions", itemKeys: ["q9", "q11", "q17", "q18"] },
+    { key: "leisure", name: "Leisure activities", itemKeys: ["q1", "q10", "q14"] },
+    { key: "social_engagement", name: "Social engagement", itemKeys: ["q2", "q5", "q7"] },
+    { key: "social_comparisons", name: "Social comparisons", itemKeys: ["q6", "q15", "q16"] },
+  ],
+  scoringKey: "score.dafi_activity",
+  timeEstimates: est([150, 120]),
+  changelog:
+    "1.0 (D-110): from the DIORA DAFI questionnaire and user guide (November 2024): the instruction, the twenty statements and the five answers word for word, in the sheet's order.",
+  owner: "ybm",
+};
+
+export const dafiFeelings: InstrumentInput = {
+  instrument: "dafi_feelings",
+  version: "1.0",
+  name: "Digital Activities and Feelings Instrument (DAFI): How it made me feel",
+  abbreviation: "DAFI-F",
+  construct:
+    "Feelings evoked by being online in the last two weeks: positive reactions (12 items), negative self-reactions (7), negative stress reactions (5)",
+  citation: DAFI_CITATION,
+  ageRange: { min: 11, max: 120 },
+  licence: LICENCE_DAFI,
+  forms: [
+    {
+      language: "en-GB",
+      label: "DAFI Section 2: How it made me feel (en-GB), as the DIORA sheet (November 2024)",
+      instructions: `${dafiFeelingQuestion} PLEASE SELECT ONE OPTION FOR EACH STATEMENT.`,
+      items: dafiFeelingItems.map((text, i) =>
+        row(`q${i + 1}`, `dafi_feelings_q${i + 1}`, "", text, "scale.dafi_frequency_5", { lede: { text: dafiFeelingQuestion } }),
+      ),
+    },
+  ],
+  subscales: [
+    { key: "positive", name: "Positive reactions", itemKeys: ["q1", "q2", "q3", "q6", "q8", "q9", "q13", "q15", "q17", "q19", "q21", "q23"] },
+    { key: "negative_self", name: "Negative self-reactions", itemKeys: ["q5", "q7", "q10", "q11", "q12", "q16", "q20"] },
+    { key: "negative_stress", name: "Negative stress reactions", itemKeys: ["q4", "q14", "q18", "q22", "q24"] },
+  ],
+  scoringKey: "score.dafi_feelings",
+  timeEstimates: est([150, 120]),
+  changelog:
+    "1.0 (D-110): from the DIORA DAFI questionnaire and user guide (November 2024): the instruction, the twenty-four words and the five answers word for word, in the sheet's order.",
+  owner: "ybm",
+};
+
 export const allInstruments: InstrumentInput[] = attachProvenance([
   kss,
   sqs,
@@ -1078,4 +1195,6 @@ export const allInstruments: InstrumentInput[] = attachProvenance([
   doomscroll4,
   gritS,
   asrs5,
+  dafiActivity,
+  dafiFeelings,
 ]);

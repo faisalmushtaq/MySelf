@@ -47,6 +47,9 @@ import {
  *   insert --study S --survey V --pieces a,b --section K [--after ITEM] [--replace INSTRUMENT]
  *                             library questionnaires or modules into V's draft;
  *                             with --replace, in place of that questionnaire
+ *   new-survey --study S --survey V --title T
+ *                             a new, empty survey in S (a welcome screen and
+ *                             nothing published), as the Studio's "New survey"
  *   retitle --study S --survey V --title T
  *                             the survey's title, on its draft and in the Studio
  *   form-label --study S --survey V --instrument I --label L
@@ -856,6 +859,26 @@ if (command === "list") {
     const sectionKey = flag("section") ?? fail("Say which section with --section.");
     if (order.length === 0) fail("Give the order with --order (question IDs, comma-separated).");
     await editDraft(study, surveyId, (draft) => reorderSection(draft, sectionKey, order).draft, `Reorder “${sectionKey}”`);
+  }
+} else if (command === "new-survey") {
+  // A new survey, as the Studio's "New survey" button makes one: an empty
+  // draft (a welcome screen), nothing published, the same checks and audit.
+  const study = studyArg();
+  const surveyId = surveyArg();
+  const title = (flag("title") ?? "").trim();
+  if (!title || title.length > 200) fail("Give the survey a title with --title (at most 200 characters).");
+  if (!/^[a-z][a-z0-9_]{2,47}$/.test(surveyId)) fail(`“${surveyId}” is not a survey ID: 3 to 48 lower-case letters, numbers and underscores, starting with a letter.`);
+  const studies = await registeredStudies(db);
+  if (!studies.some((s) => s.study === study)) fail(`There is no study space “${study}”.`);
+  const existing = await db.doc(paths.studioSurvey(study, surveyId)).get();
+  if (existing.exists) fail(`There is already a survey “${surveyId}” in “${study}”.`);
+  console.log(`New survey “${surveyId}” in “${study}”, titled “${title}”.`);
+  if (apply) {
+    const { createSurvey } = await import("./dist/studio/surveys.js");
+    await createSurvey(db, { study, surveyId, title, from: null, actor: ACTOR });
+    console.log("  created, with an empty draft. Nothing is published.");
+  } else {
+    console.log("  (dry run: run again with apply to create it)");
   }
 } else if (command === "retitle") {
   // The survey's title (participants see it), on its draft and its Studio listing.

@@ -1883,3 +1883,53 @@ done by hand for sittings already handed over.
 
 **Ethics.** This performs, on the day, the withdrawal the consent wording
 already promises; no change to what participants are told or asked.
+
+### The DAFI, and an online survey of name, date of birth and the DAFI (2026-12-14, D-110)
+
+**Asked.** A new survey to be done online: the name and date of birth as in
+YBM, then the Digital Activities and Feelings Instrument (DAFI) from the DIORA
+study (KCL IoPPN and LSE).
+
+**Licence.** CC BY-NC-SA, research use only, under DIORA's terms of 23 October
+2024. The PI holds permission through collaboration with the DIORA team. The
+terms the study takes on: acknowledge the DAFI with the citation DIORA give;
+send diora@kcl.ac.uk the DAFI subscale results when the research is done;
+**publish nothing using the DAFI before DIORA's validation paper is
+published**; consider pooling anonymous data. The library records it as
+permission held, not modifiable.
+
+**Decided.**
+- **Two library questionnaires**, because the DAFI is two sections with their
+  own instructions: `dafi_activity` (20 statements, "My online activity") and
+  `dafi_feelings` (24 feelings, "How it made me feel"), with one answer scale
+  `scale.dafi_frequency_5`, coded 0 (never) to 4 (at least every day) as the
+  user guide codes it. The words are the sheet's. The survey shows one
+  statement per screen, as it shows every questionnaire, so each screen
+  repeats the section's question above the statement (on the sheet, the
+  question heads the grid). A feeling such as "Calm" on its own would
+  otherwise mean nothing.
+- **Scoring** (`score.dafi_activity`, `score.dafi_feelings`): each subscale
+  is the mean of its items, as the guide says. Activity: risky content (3, 4,
+  8, 12, 13, 19, 20), risky interactions (9, 11, 17, 18), leisure (1, 10, 14),
+  social engagement (2, 5, 7), social comparisons (6, 15, 16). Feelings:
+  positive (1, 2, 3, 6, 8, 9, 13, 15, 17, 19, 21, 23), negative self (5, 7,
+  10, 11, 12, 16, 20), negative stress (4, 14, 18, 22, 24). The guide gives no
+  rule for missing answers, so a subscale needs all its items.
+- **A discrepancy in the guide, to raise with DIORA.** Its bullet list says
+  negative stress has five items but lists four (4, 14, 18, 24), and says the
+  feelings section has 20 items when it has 24. Its table puts Upset (22) in
+  negative stress. The scoring follows the table.
+- **The survey.** A new survey in the `ybm` study space, so a participant's
+  ID (from name and date of birth, D-52) joins their YBM sittings: the YBM
+  identity module with its home address archived, then the two DAFI
+  sections. Opened by its participant link on the person's own phone or
+  computer. A new command, `new-survey` in the Studio housekeeping workflow,
+  makes it as the Studio's "New survey" button does: an empty draft and
+  nothing published.
+- **For the team before publishing.** The welcome screen's words, any
+  consent or information screen for someone doing it alone at home (the YBM
+  workshop consent is written for a classroom with a researcher there), the
+  participant code on the start screen, and the age limits.
+
+**Ethics.** The DAFI is a new measure, and the survey is a new route
+(unsupervised, online). Both go to the ethics chair before it is fielded.
