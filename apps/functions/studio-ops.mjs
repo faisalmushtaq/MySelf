@@ -22,6 +22,8 @@ import {
   parseDraft,
   removeBlock,
   removeOption,
+  removeSection,
+  updateSection,
   reorderSection,
   repositoryModuleFragment,
   restoreQuestion,
@@ -60,6 +62,9 @@ import {
  *                             a new survey in S, as the Studio's "New survey":
  *                             empty (a welcome screen), or with --text a copy
  *                             of that published version; nothing published
+ *   section --study S --survey V --section K [--title T] [--text remove|no-condition]
+ *                             a section: retitle it, show it to everyone (drop
+ *                             its condition), or remove it once it is empty
  *   unlock --study S --survey V --instrument I --text REASON
  *                             a protected (consent or identity) module, so its
  *                             wording can be edited; the reason is kept
@@ -904,6 +909,39 @@ if (command === "list") {
   } else {
     console.log("  (dry run: run again with apply to create it)");
   }
+} else if (command === "section") {
+  const study = studyArg();
+  const surveyId = surveyArg();
+  const keys = (flag("section") ?? "").split(",").map((k) => k.trim()).filter(Boolean);
+  if (keys.length === 0) fail("Say which section(s) with --section (comma-separated).");
+  const action = (flag("text") ?? "").trim();
+  const title = (flag("title") ?? "").trim();
+  if (action && action !== "remove" && action !== "no-condition") fail("--text is remove or no-condition.");
+  if (!action && !title) fail("Say what to do: --title, or --text remove|no-condition.");
+  await editDraft(
+    study,
+    surveyId,
+    (draft) => {
+      let d = draft;
+      for (const key of keys) {
+        if (action === "remove") {
+          d = removeSection(d, key).draft;
+          console.log(`  ${key}: removed`);
+          continue;
+        }
+        if (action === "no-condition") {
+          d = updateSection(d, key, { displayIf: null }).draft;
+          console.log(`  ${key}: shown to everyone`);
+        }
+        if (title) {
+          d = updateSection(d, key, { title }).draft;
+          console.log(`  ${key}: titled “${title}”`);
+        }
+      }
+      return d;
+    },
+    `Sections ${keys.join(", ")}: ${action || "retitle"}`,
+  );
 } else if (command === "unlock") {
   // A protected module opened for editing, with the reason kept (as the Studio's Unlock).
   const study = studyArg();
