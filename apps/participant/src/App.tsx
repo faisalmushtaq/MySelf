@@ -74,7 +74,7 @@ import { WithdrawnScreen } from "./screens/WithdrawnScreen.js";
 import { HandoverPanel } from "./screens/HandoverPanel.js";
 import { PaceScreen } from "./screens/PaceScreen.js";
 import { SaveFailedScreen } from "./screens/SaveFailedScreen.js";
-import { codeHint, StartScreen, type StartNotice } from "./screens/StartScreen.js";
+import { codeHint, NO_CODE, StartScreen, type StartNotice } from "./screens/StartScreen.js";
 import type { PanelCheck } from "./screens/SurveyChoiceSection.js";
 
 /**
@@ -949,7 +949,7 @@ export default function App({ initial, initialRuntime }: { initial: Startup; ini
   }, [busy, begin]);
 
   const start = useCallback(async () => {
-    const trimmed = code.trim();
+    const trimmed = codeRule ? code.trim() : NO_CODE;
     if (trimmed.length < 2 || busy) return;
     // Nothing to run, or a link still to be followed: the start screen says
     // why, and offers no Start. Checked here too, so Enter cannot get past it.
@@ -992,7 +992,7 @@ export default function App({ initial, initialRuntime }: { initial: Startup; ini
    * study, which still finishes what it started.
    */
   const resumeStart = useCallback(async () => {
-    const trimmed = code.trim();
+    const trimmed = codeRule ? code.trim() : NO_CODE;
     if (trimmed.length < 2 || busy) return;
     if (!loaded || linkBlocks) return;
     if (codeRule && !new RegExp(codeRule.pattern).test(trimmed)) {

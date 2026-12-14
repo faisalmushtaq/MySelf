@@ -1473,11 +1473,13 @@ function checkPlacements(m: Model, c: Collector): void {
 function checkWelcome(m: Model, c: Collector): void {
   const code = m.draft.composition.participantCode as unknown;
   if (!isObject(code)) {
-    c.error(
+    // Allowed (D-110): a survey people open by its link on their own device
+    // starts with no code, and its sittings carry the study code ONLINE.
+    c.warn(
       "welcome.code_missing",
-      "No participant code",
+      "No participant code: anyone with the link starts straight away",
       at("welcome", { field: "participantCode" }),
-      "Participants begin by typing the code the research team gives them: set its format, a hint and a label.",
+      "Right for an online survey people open on their own device. For a session the research team runs, set a code format, a hint and a label.",
     );
     return;
   }

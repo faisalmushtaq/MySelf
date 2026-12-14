@@ -49,6 +49,12 @@ import {
  *                             with --replace, in place of that questionnaire;
  *                             a consent or identity module needs --text, the
  *                             reason (kept with the survey's history)
+ *   new-study --study S --title T
+ *                             a new study space, open, as the Studio's "New
+ *                             study space", with the default study's Studio list
+ *   no-code --study S --survey V
+ *                             the survey asks for no participant code: a survey
+ *                             people open by its link on their own device (D-110)
  *   new-survey --study S --survey V --title T
  *                             a new, empty survey in S (a welcome screen and
  *                             nothing published), as the Studio's "New survey"
@@ -862,6 +868,53 @@ if (command === "list") {
     if (order.length === 0) fail("Give the order with --order (question IDs, comma-separated).");
     await editDraft(study, surveyId, (draft) => reorderSection(draft, sectionKey, order).draft, `Reorder “${sectionKey}”`);
   }
+} else if (command === "new-study") {
+  // A new study space, as the Studio makes one, listing the same people as the
+  // default study's Studio list (with their roles), so the team can open it.
+  const study = studyArg();
+  const title = (flag("title") ?? "").trim();
+  if (!title || title.length > 200) fail("Give the study space a title with --title (at most 200 characters).");
+  const studies = await registeredStudies(db);
+  if (studies.some((s) => s.study === study)) fail(`There is already a study space “${study}”.`);
+  const from = studies.find((s) => s.isDefault).study;
+  const members = await db.collection(paths.studioMembers(from)).get();
+  console.log(`New study space “${study}”, titled “${title}”, with ${members.size} people from “${from}”'s Studio list: ${members.docs.map((m) => `${mask(m.id)} (${m.get("role")})`).join(", ")}`);
+  if (apply) {
+    const { createStudy } = await import("./dist/studio/study-spaces.js");
+    await createStudy(db, { study, title, actor: ACTOR });
+    const batch = db.batch();
+    for (const m of members.docs) {
+      batch.set(db.doc(paths.studioMember(study, m.id)), {
+        email: m.id,
+        role: m.get("role"),
+        addedAt: FieldValue.serverTimestamp(),
+        addedBy: ACTOR.uid,
+        addedByEmail: REPO_EMAIL,
+        note: `Copied from ${from}'s Studio list`,
+      });
+    }
+    await batch.commit();
+    await audit(study, null, "access.members_copied", from, { count: members.size });
+    console.log("  created. Nothing else is in it yet.");
+  } else {
+    console.log("  (dry run: run again with apply to create it)");
+  }
+} else if (command === "no-code") {
+  // No participant code on the start screen: people open the survey's link on
+  // their own phone or computer, and nobody hands out a code (D-110).
+  const study = studyArg();
+  const surveyId = surveyArg();
+  await editDraft(
+    study,
+    surveyId,
+    (draft) => {
+      console.log(`  participant code was: ${JSON.stringify(draft.composition.participantCode ?? null)}`);
+      delete draft.composition.participantCode;
+      console.log("  becomes: none (Start begins straight away; sittings carry the study code ONLINE)");
+      return draft;
+    },
+    "No participant code (online survey)",
+  );
 } else if (command === "new-survey") {
   // A new survey, as the Studio's "New survey" button makes one: an empty
   // draft (a welcome screen), nothing published, the same checks and audit.

@@ -1933,3 +1933,23 @@ permission held, not modifiable.
 
 **Ethics.** The DAFI is a new measure, and the survey is a new route
 (unsupervised, online). Both go to the ethics chair before it is fielded.
+
+**Update (2026-12-14): its own study space, no code, and a fix to links.**
+- **Its own study space**, at the PI's request, rather than a second survey
+  beside the standard YBM one: study `ybm_online_dafi`, survey `online_dafi`.
+  The participant ID is made from name and date of birth the same way in
+  every study (D-52), so sittings still join to YBM's. A new workflow
+  command, `new-study`, makes a study space as the Studio does and copies the
+  default study's Studio list onto it.
+- **No participant code.** People open the link on their own phone or
+  computer, and nobody hands out a code. A survey whose code rule is removed
+  (`no-code`) starts straight away: the start screen has no code box, and the
+  sitting carries the study code `ONLINE`. "Carry on a survey I started"
+  still works, by name and date of birth. The Studio's check now warns about
+  a survey with no code rather than refusing to publish it. Surveys with a
+  code rule (every iPad survey) behave exactly as before.
+- **A fix: links to a second survey in the default study.** The app asked
+  for a registry document for any survey other than the default, but the
+  default study (`ybm`) has none (docs/16 §11.3 says it needs none), so such
+  a link was refused as "no such study in this project". The registry is now
+  optional for every survey in the default study.

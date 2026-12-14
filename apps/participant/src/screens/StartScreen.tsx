@@ -38,6 +38,14 @@ export interface StartNotice {
  * frozen and hashed, so this is done here rather than in them.
  */
 export const CODE_PLACEHOLDER = "Type your code here";
+
+/**
+ * The study code a sitting carries when its survey asks for none (D-110): a
+ * survey opened by its link on the person's own phone or computer, where there
+ * is no research team to hand out a code. Who it is comes from the name and
+ * date of birth inside the survey, as always (D-52).
+ */
+export const NO_CODE = "ONLINE";
 export const CODE_EXAMPLE = "ABC1234";
 
 /** The release's hint with its own example code, if it quotes one, replaced by `CODE_EXAMPLE`. */
@@ -126,7 +134,8 @@ export function StartScreen({
           else. It used to be asked again mid-survey; now it is captured
           here and carried through, so nobody types it twice. */}
       {codeRule?.instructions && <p className="start-instructions">{codeRule.instructions}</p>}
-      <label className="field code-field">
+      {/* No code rule: a survey for people's own devices, started without one (D-110). */}
+      {codeRule && <label className="field code-field">
         <span className="field-label">{codeRule?.label ?? "Your participant code"}</span>
         <input
           className="text-input code"
@@ -151,14 +160,19 @@ export function StartScreen({
             {codeError}
           </span>
         )}
-      </label>
-      <button type="button" className="next big" disabled={code.trim().length < 2 || busy} onClick={() => void onStart()}>
+      </label>}
+      {!codeRule && codeError && (
+        <p className="error" role="alert">
+          {codeError}
+        </p>
+      )}
+      <button type="button" className="next big" disabled={(codeRule ? code.trim().length < 2 : false) || busy} onClick={() => void onStart()}>
         Start
       </button>
       {/* Its own button (D-97): a code can be shared by a whole group, so Start
           always starts a new survey, and carrying one on asks who it is. */}
       {onResume && (
-        <button type="button" className="decline resume-start" disabled={code.trim().length < 2 || busy} onClick={() => void onResume()}>
+        <button type="button" className="decline resume-start" disabled={(codeRule ? code.trim().length < 2 : false) || busy} onClick={() => void onResume()}>
           Carry on a survey I started
         </button>
       )}
@@ -216,7 +230,8 @@ export function StartScreen({
         which is already staff-facing text on this screen, and it disappears the
         moment either protection is in place.
       */}
-      {durability?.atRisk && (
+      {/* Not on a survey for people's own devices (no code rule, D-110): they are not setting up an iPad. */}
+      {durability?.atRisk && codeRule && (
         <p className="hint warn setup-note">
           Before using this iPad for real sittings: tap Share, then <strong>Add to Home Screen</strong>, and open MySelf from there. Safari deletes a website's saved data after {EVICTION_CAP_DAYS} days of not being opened; an app on the Home Screen keeps it.
         </p>
