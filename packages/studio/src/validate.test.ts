@@ -487,9 +487,10 @@ describe("inserted answers", () => {
 });
 
 describe("start and finishing screens", () => {
-  it("no participant code", () => {
+  it("no participant code: a warning, not an error (an online survey, D-110)", () => {
     const issues = validateDraft(edit((d) => delete d.composition.participantCode));
-    expectIssue(issues, "welcome.code_missing", { kind: "welcome", field: "participantCode" });
+    expectIssue(issues, "welcome.code_missing", { kind: "welcome", field: "participantCode" }, "warning");
+    expect(issues.filter((i) => i.severity === "error" && i.code === "welcome.code_missing")).toHaveLength(0);
   });
 
   it("a code format that is not a pattern, and an empty label and hint", () => {

@@ -112,7 +112,9 @@ export function serviceFor(choice: SurveyChoice): ReleaseService<LoadedRelease |
     source: sourceFor(choice.study),
     surveyId: choice.surveyId,
     study: choice.study,
-    registry: isDefault ? "optional" : "required",
+    // The default study needs no registry document (docs/16 §11.3), so a second
+    // survey in it must not be refused for the lack of one (D-110).
+    registry: isDefault || choice.study === DEFAULT_CHOICE.study ? "optional" : "required",
     online: () => typeof navigator === "undefined" || navigator.onLine !== false,
   });
   services.set(key, service);
