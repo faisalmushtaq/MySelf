@@ -65,6 +65,13 @@ import {
  *   section --study S --survey V --section K [--title T] [--text remove|no-condition]
  *                             a section: retitle it, show it to everyone (drop
  *                             its condition), or remove it once it is empty
+ *   publish --study S --survey V --label VERSION --text NOTE
+ *                             the draft published as VERSION, as the Studio's
+ *                             Publish button (the same checks); only when the
+ *                             study's PI says so (D-110)
+ *   delete-survey --study S --survey V
+ *                             a survey that was never published: its draft and
+ *                             listing go; refused once anything is published
  *   unlock --study S --survey V --instrument I --text REASON
  *                             a protected (consent or identity) module, so its
  *                             wording can be edited; the reason is kept
@@ -942,6 +949,46 @@ if (command === "list") {
     },
     `Sections ${keys.join(", ")}: ${action || "retitle"}`,
   );
+} else if (command === "publish") {
+  // The draft published, through the Studio's own publish (validation, locks,
+  // release hashing and the live pointer), credited to the repository.
+  const study = studyArg();
+  const surveyId = surveyArg();
+  const version = (flag("label") ?? "").trim();
+  if (!/^\d+\.\d+\.\d+$/.test(version)) fail("Give the version with --label, e.g. 1.0.0.");
+  const releaseNote = (flag("text") ?? "").trim();
+  if (!releaseNote) fail("Say what this version is with --text (the release note).");
+  const snap = await db.doc(paths.studioDraft(study, surveyId)).get();
+  if (!snap.exists) fail(`There is no draft of “${surveyId}” in “${study}”.`);
+  const expectedRevision = snap.get("revision");
+  console.log(`Publish “${surveyId}” in “${study}” as ${version}, from draft revision ${expectedRevision}: ${releaseNote}`);
+  if (apply) {
+    const { publish } = await import("./dist/studio/publish.js");
+    const out = await publish(db, { study, surveyId, expectedRevision, version, releaseNote, actor: ACTOR });
+    console.log(`  published: ${JSON.stringify({ version: out.version ?? version, hash: out.hash ?? null })}`);
+  } else {
+    console.log("  (dry run: run again with apply to publish)");
+  }
+} else if (command === "delete-survey") {
+  // A survey made by mistake, never published: nothing of it reached a participant.
+  const study = studyArg();
+  const surveyId = surveyArg();
+  const surveyRef = db.doc(paths.studioSurvey(study, surveyId));
+  const [survey, pointer, versions] = await Promise.all([
+    surveyRef.get(),
+    db.doc(paths.publishedPointer(study, surveyId)).get(),
+    db.collection(paths.studioVersions(study, surveyId)).limit(1).get(),
+  ]);
+  if (!survey.exists) fail(`There is no survey “${surveyId}” in “${study}”.`);
+  if (pointer.exists || !versions.empty) fail(`“${surveyId}” has been published, so it is kept (its versions are the record of what participants saw).`);
+  console.log(`Delete the unpublished survey “${surveyId}” (“${survey.get("title")}”) from “${study}”: its listing and draft.`);
+  if (apply) {
+    await db.recursiveDelete(surveyRef);
+    await audit(study, surveyId, "survey.deleted", surveyId, { title: survey.get("title") ?? null, reason: "never published" });
+    console.log("  deleted.");
+  } else {
+    console.log("  (dry run: run again with apply to delete it)");
+  }
 } else if (command === "unlock") {
   // A protected module opened for editing, with the reason kept (as the Studio's Unlock).
   const study = studyArg();
