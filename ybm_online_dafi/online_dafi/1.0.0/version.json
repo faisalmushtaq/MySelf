@@ -1,0 +1,675 @@
+{
+  "study": "ybm_online_dafi",
+  "surveyId": "online_dafi",
+  "version": "1.0.0",
+  "hash": "sha256:2e7b29a7f6cf6edbf8b802a2f9d965879c76d3d0e3a4c320dce4fdf2e093b7d4",
+  "publishedAt": "2026-12-14T22:03:02.616Z",
+  "publishedBy": "repository",
+  "releaseNote": "First version: online welcome and consent (from YBM 28.0.0, adapted for online), name and date of birth, and the DAFI. No participant code. Approved by the PI (D-110).",
+  "changeSummary": {
+    "bump": "major",
+    "entries": [
+      {
+        "kind": "section.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added the section “Welcome”.",
+        "sectionKey": "welcome"
+      },
+      {
+        "kind": "section.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added the section “About you”.",
+        "sectionKey": "about_you"
+      },
+      {
+        "kind": "section.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added the section “Being online”.",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Yorkshire Brain Map: online questions” (ybm_intro_consent.intro) in the section “Welcome”.",
+        "itemKey": "ybm_intro_consent.intro",
+        "sectionKey": "welcome"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “The questions” (ybm_intro_consent.questions) in the section “Welcome”.",
+        "itemKey": "ybm_intro_consent.questions",
+        "sectionKey": "welcome"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Keeping your answers private” (ybm_intro_consent.keeping_answers_private) in the section “Welcome”.",
+        "itemKey": "ybm_intro_consent.keeping_answers_private",
+        "sectionKey": "welcome"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Taking part is your choice” (ybm_intro_consent.taking_part_choice) in the section “Welcome”.",
+        "itemKey": "ybm_intro_consent.taking_part_choice",
+        "sectionKey": "welcome"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Linking your records: not now” (ybm_intro_consent.linking_records) in the section “Welcome”.",
+        "itemKey": "ybm_intro_consent.linking_records",
+        "sectionKey": "welcome"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Please tap each statement to show you understan…” (ybm_intro_consent.consent) in the section “Welcome”.",
+        "itemKey": "ybm_intro_consent.consent",
+        "sectionKey": "welcome"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “What's your first name?” (ybm_identity.first_name) in the section “About you”.",
+        "itemKey": "ybm_identity.first_name",
+        "sectionKey": "about_you"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “What's your last name (surname)?” (ybm_identity.last_name) in the section “About you”.",
+        "itemKey": "ybm_identity.last_name",
+        "sectionKey": "about_you"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “What's your date of birth?” (ybm_identity.dob) in the section “About you”.",
+        "itemKey": "ybm_identity.dob",
+        "sectionKey": "about_you"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I did a hobby (e.g. drawing, photography)” (dafi_activity.q1) in the section “Being online”.",
+        "itemKey": "dafi_activity.q1",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I liked or shared other people’s posts” (dafi_activity.q2) in the section “Being online”.",
+        "itemKey": "dafi_activity.q2",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I watched some dark or negative content” (dafi_activity.q3) in the section “Being online”.",
+        "itemKey": "dafi_activity.q3",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I saw people talk about/show ways of physically…” (dafi_activity.q4) in the section “Being online”.",
+        "itemKey": "dafi_activity.q4",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I watched some fun/positive content” (dafi_activity.q5) in the section “Being online”.",
+        "itemKey": "dafi_activity.q5",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I saw people talk about or show ways of being v…” (dafi_activity.q6) in the section “Being online”.",
+        "itemKey": "dafi_activity.q6",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I chatted with family/friends (e.g., SnapChat,…” (dafi_activity.q7) in the section “Being online”.",
+        "itemKey": "dafi_activity.q7",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I saw a gory or violent image or video” (dafi_activity.q8) in the section “Being online”.",
+        "itemKey": "dafi_activity.q8",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I chatted online with someone I don’t really kn…” (dafi_activity.q9) in the section “Being online”.",
+        "itemKey": "dafi_activity.q9",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I did something fun online with family or frien…” (dafi_activity.q10) in the section “Being online”.",
+        "itemKey": "dafi_activity.q10",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I was treated in a hurtful or nasty way” (dafi_activity.q11) in the section “Being online”.",
+        "itemKey": "dafi_activity.q11",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I saw people talk about or show illegal drugs” (dafi_activity.q12) in the section “Being online”.",
+        "itemKey": "dafi_activity.q12",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I saw people being hateful to certain groups or…” (dafi_activity.q13) in the section “Being online”.",
+        "itemKey": "dafi_activity.q13",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I played an online game with other people” (dafi_activity.q14) in the section “Being online”.",
+        "itemKey": "dafi_activity.q14",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I compared myself with how others look” (dafi_activity.q15) in the section “Being online”.",
+        "itemKey": "dafi_activity.q15",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I compared myself with how others are doing soc…” (dafi_activity.q16) in the section “Being online”.",
+        "itemKey": "dafi_activity.q16",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I was left out of something my friends were doi…” (dafi_activity.q17) in the section “Being online”.",
+        "itemKey": "dafi_activity.q17",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I met in person with someone I got to know onli…” (dafi_activity.q18) in the section “Being online”.",
+        "itemKey": "dafi_activity.q18",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I saw a sexual image or video” (dafi_activity.q19) in the section “Being online”.",
+        "itemKey": "dafi_activity.q19",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “I saw someone venting/ranting” (dafi_activity.q20) in the section “Being online”.",
+        "itemKey": "dafi_activity.q20",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Attractive” (dafi_feelings.q1) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q1",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Calm” (dafi_feelings.q2) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q2",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Confident” (dafi_feelings.q3) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q3",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Drained” (dafi_feelings.q4) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q4",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Hated” (dafi_feelings.q5) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q5",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Free” (dafi_feelings.q6) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q6",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Helpless” (dafi_feelings.q7) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q7",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Hopeful” (dafi_feelings.q8) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q8",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Included” (dafi_feelings.q9) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q9",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Insecure” (dafi_feelings.q10) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q10",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Judged” (dafi_feelings.q11) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q11",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Lonely” (dafi_feelings.q12) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q12",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Loved” (dafi_feelings.q13) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q13",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Overwhelmed” (dafi_feelings.q14) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q14",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Recharged” (dafi_feelings.q15) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q15",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Rejected” (dafi_feelings.q16) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q16",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Safe” (dafi_feelings.q17) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q17",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Stressed” (dafi_feelings.q18) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q18",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Supported” (dafi_feelings.q19) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q19",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Ugly” (dafi_feelings.q20) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q20",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Understood” (dafi_feelings.q21) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q21",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Upset” (dafi_feelings.q22) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q22",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Valued” (dafi_feelings.q23) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q23",
+        "sectionKey": "social_media"
+      },
+      {
+        "kind": "question.added",
+        "bump": "major",
+        "breaking": false,
+        "message": "Added “Worried” (dafi_feelings.q24) in the section “Being online”.",
+        "itemKey": "dafi_feelings.q24",
+        "sectionKey": "social_media"
+      }
+    ],
+    "counts": {
+      "added": 53,
+      "removed": 0,
+      "archived": 0,
+      "changed": 0,
+      "moved": 0
+    }
+  },
+  "basedOnVersion": "28.0.0",
+  "source": "studio",
+  "bump": "major",
+  "imports": [
+    {
+      "id": "imp_jgydz5nn7yos5894",
+      "at": "2026-12-14T20:26:52.519Z",
+      "by": "repository",
+      "byEmail": "",
+      "origin": {
+        "kind": "release",
+        "study": "ybm",
+        "surveyId": "ybm_nd2026_standard",
+        "version": "28.0.0",
+        "hash": "sha256:2c3f5de184e97c7862181f6d3e20f1ef8861e23cdbd07615fd2a1b1362cb7ef3"
+      },
+      "items": {
+        "ybm_intro_consent.intro": "ybm_intro_consent.intro",
+        "ybm_intro_consent.questions": "ybm_intro_consent.questions",
+        "ybm_intro_consent.keeping_answers_private": "ybm_intro_consent.keeping_answers_private",
+        "ybm_intro_consent.taking_part_choice": "ybm_intro_consent.taking_part_choice",
+        "ybm_intro_consent.linking_records": "ybm_intro_consent.linking_records",
+        "ybm_intro_consent.consent": "ybm_intro_consent.consent",
+        "ybm_identity.first_name": "ybm_identity.first_name",
+        "ybm_identity.last_name": "ybm_identity.last_name",
+        "ybm_identity.dob": "ybm_identity.dob"
+      }
+    },
+    {
+      "id": "imp_64hvcscluepufdvf",
+      "at": "2026-12-14T20:30:13.284Z",
+      "by": "repository",
+      "byEmail": "repository",
+      "origin": {
+        "kind": "validated",
+        "instrument": "dafi_activity",
+        "refKey": "dafi_activity@1.0/en-GB/self/standard"
+      },
+      "items": {
+        "dafi_activity.q1": "dafi_activity.q1",
+        "dafi_activity.q2": "dafi_activity.q2",
+        "dafi_activity.q3": "dafi_activity.q3",
+        "dafi_activity.q4": "dafi_activity.q4",
+        "dafi_activity.q5": "dafi_activity.q5",
+        "dafi_activity.q6": "dafi_activity.q6",
+        "dafi_activity.q7": "dafi_activity.q7",
+        "dafi_activity.q8": "dafi_activity.q8",
+        "dafi_activity.q9": "dafi_activity.q9",
+        "dafi_activity.q10": "dafi_activity.q10",
+        "dafi_activity.q11": "dafi_activity.q11",
+        "dafi_activity.q12": "dafi_activity.q12",
+        "dafi_activity.q13": "dafi_activity.q13",
+        "dafi_activity.q14": "dafi_activity.q14",
+        "dafi_activity.q15": "dafi_activity.q15",
+        "dafi_activity.q16": "dafi_activity.q16",
+        "dafi_activity.q17": "dafi_activity.q17",
+        "dafi_activity.q18": "dafi_activity.q18",
+        "dafi_activity.q19": "dafi_activity.q19",
+        "dafi_activity.q20": "dafi_activity.q20"
+      }
+    },
+    {
+      "id": "imp_s73fcrkpgj0863cj",
+      "at": "2026-12-14T20:30:13.284Z",
+      "by": "repository",
+      "byEmail": "repository",
+      "origin": {
+        "kind": "validated",
+        "instrument": "dafi_feelings",
+        "refKey": "dafi_feelings@1.0/en-GB/self/standard"
+      },
+      "items": {
+        "dafi_feelings.q1": "dafi_feelings.q1",
+        "dafi_feelings.q2": "dafi_feelings.q2",
+        "dafi_feelings.q3": "dafi_feelings.q3",
+        "dafi_feelings.q4": "dafi_feelings.q4",
+        "dafi_feelings.q5": "dafi_feelings.q5",
+        "dafi_feelings.q6": "dafi_feelings.q6",
+        "dafi_feelings.q7": "dafi_feelings.q7",
+        "dafi_feelings.q8": "dafi_feelings.q8",
+        "dafi_feelings.q9": "dafi_feelings.q9",
+        "dafi_feelings.q10": "dafi_feelings.q10",
+        "dafi_feelings.q11": "dafi_feelings.q11",
+        "dafi_feelings.q12": "dafi_feelings.q12",
+        "dafi_feelings.q13": "dafi_feelings.q13",
+        "dafi_feelings.q14": "dafi_feelings.q14",
+        "dafi_feelings.q15": "dafi_feelings.q15",
+        "dafi_feelings.q16": "dafi_feelings.q16",
+        "dafi_feelings.q17": "dafi_feelings.q17",
+        "dafi_feelings.q18": "dafi_feelings.q18",
+        "dafi_feelings.q19": "dafi_feelings.q19",
+        "dafi_feelings.q20": "dafi_feelings.q20",
+        "dafi_feelings.q21": "dafi_feelings.q21",
+        "dafi_feelings.q22": "dafi_feelings.q22",
+        "dafi_feelings.q23": "dafi_feelings.q23",
+        "dafi_feelings.q24": "dafi_feelings.q24"
+      }
+    }
+  ],
+  "itemKeys": [
+    "ybm_intro_consent.intro",
+    "ybm_intro_consent.questions",
+    "ybm_intro_consent.keeping_answers_private",
+    "ybm_intro_consent.taking_part_choice",
+    "ybm_intro_consent.linking_records",
+    "ybm_intro_consent.consent",
+    "ybm_identity.first_name",
+    "ybm_identity.last_name",
+    "ybm_identity.dob",
+    "dafi_activity.q1",
+    "dafi_activity.q2",
+    "dafi_activity.q3",
+    "dafi_activity.q4",
+    "dafi_activity.q5",
+    "dafi_activity.q6",
+    "dafi_activity.q7",
+    "dafi_activity.q8",
+    "dafi_activity.q9",
+    "dafi_activity.q10",
+    "dafi_activity.q11",
+    "dafi_activity.q12",
+    "dafi_activity.q13",
+    "dafi_activity.q14",
+    "dafi_activity.q15",
+    "dafi_activity.q16",
+    "dafi_activity.q17",
+    "dafi_activity.q18",
+    "dafi_activity.q19",
+    "dafi_activity.q20",
+    "dafi_feelings.q1",
+    "dafi_feelings.q2",
+    "dafi_feelings.q3",
+    "dafi_feelings.q4",
+    "dafi_feelings.q5",
+    "dafi_feelings.q6",
+    "dafi_feelings.q7",
+    "dafi_feelings.q8",
+    "dafi_feelings.q9",
+    "dafi_feelings.q10",
+    "dafi_feelings.q11",
+    "dafi_feelings.q12",
+    "dafi_feelings.q13",
+    "dafi_feelings.q14",
+    "dafi_feelings.q15",
+    "dafi_feelings.q16",
+    "dafi_feelings.q17",
+    "dafi_feelings.q18",
+    "dafi_feelings.q19",
+    "dafi_feelings.q20",
+    "dafi_feelings.q21",
+    "dafi_feelings.q22",
+    "dafi_feelings.q23",
+    "dafi_feelings.q24"
+  ],
+  "variables": [
+    "study_intro",
+    "questions",
+    "keeping_answers_private",
+    "taking_part_choice",
+    "linking_records",
+    "consent",
+    "first_name",
+    "last_name",
+    "dob",
+    "dafi_activity_q1",
+    "dafi_activity_q2",
+    "dafi_activity_q3",
+    "dafi_activity_q4",
+    "dafi_activity_q5",
+    "dafi_activity_q6",
+    "dafi_activity_q7",
+    "dafi_activity_q8",
+    "dafi_activity_q9",
+    "dafi_activity_q10",
+    "dafi_activity_q11",
+    "dafi_activity_q12",
+    "dafi_activity_q13",
+    "dafi_activity_q14",
+    "dafi_activity_q15",
+    "dafi_activity_q16",
+    "dafi_activity_q17",
+    "dafi_activity_q18",
+    "dafi_activity_q19",
+    "dafi_activity_q20",
+    "dafi_feelings_q1",
+    "dafi_feelings_q2",
+    "dafi_feelings_q3",
+    "dafi_feelings_q4",
+    "dafi_feelings_q5",
+    "dafi_feelings_q6",
+    "dafi_feelings_q7",
+    "dafi_feelings_q8",
+    "dafi_feelings_q9",
+    "dafi_feelings_q10",
+    "dafi_feelings_q11",
+    "dafi_feelings_q12",
+    "dafi_feelings_q13",
+    "dafi_feelings_q14",
+    "dafi_feelings_q15",
+    "dafi_feelings_q16",
+    "dafi_feelings_q17",
+    "dafi_feelings_q18",
+    "dafi_feelings_q19",
+    "dafi_feelings_q20",
+    "dafi_feelings_q21",
+    "dafi_feelings_q22",
+    "dafi_feelings_q23",
+    "dafi_feelings_q24"
+  ]
+}
