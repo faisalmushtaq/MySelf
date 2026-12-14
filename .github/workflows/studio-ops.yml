@@ -86,7 +86,7 @@ on:
         type: string
         default: ""
       text:
-        description: "New text (set-lede, set-text, add-info); the meaning (glossary)"
+        description: "New text (set-lede, set-text, add-info); the meaning (glossary); why a consent or identity module may be added (insert)"
         type: string
         default: ""
       items:

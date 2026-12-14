@@ -46,7 +46,9 @@ import {
  *                             study) and the dashboard's access list
  *   insert --study S --survey V --pieces a,b --section K [--after ITEM] [--replace INSTRUMENT]
  *                             library questionnaires or modules into V's draft;
- *                             with --replace, in place of that questionnaire
+ *                             with --replace, in place of that questionnaire;
+ *                             a consent or identity module needs --text, the
+ *                             reason (kept with the survey's history)
  *   new-survey --study S --survey V --title T
  *                             a new, empty survey in S (a welcome screen and
  *                             nothing published), as the Studio's "New survey"
@@ -229,7 +231,7 @@ if (command === "list") {
       for (const piece of pieces) {
         // A validated questionnaire by its reference ("phq4@1.0/en-GB/self/standard"), else a repository module by key.
         const fragment = piece.includes("@") ? validatedFragment(piece) : repositoryModuleFragment(piece, { title: piece });
-        const { draft: next, report } = insertFragment(d, fragment, { sectionKey, afterItemKey: anchor }, { by: ACTOR.uid, byEmail: REPO_EMAIL, at });
+        const { draft: next, report } = insertFragment(d, fragment, { sectionKey, afterItemKey: anchor }, { by: ACTOR.uid, byEmail: REPO_EMAIL, at, ...(flag("text") ? { protectedReason: flag("text") } : {}) });
         console.log(`  ${piece}: adds ${report.added.length} question(s) in “${sectionKey}”${anchor ? ` after ${anchor}` : ""}`);
         d = next;
         anchor = report.added[report.added.length - 1] ?? anchor;
