@@ -239,6 +239,42 @@ export const scoreAsrs5: ScoringInput = {
   verified: false,
 };
 
+/** DAFI (D-110): every subscale is the mean of its items, coded 0-4, as the
+ * DIORA user guide says ("added up and divided by the number of items"). The
+ * guide does not say what to do with a missing answer, so a subscale needs all
+ * of its items. */
+export const scoreDafiActivity: ScoringInput = {
+  key: "score.dafi_activity",
+  version: "1.0.0",
+  instrument: "dafi_activity",
+  instrumentVersion: "1.0",
+  steps: [
+    { op: "mean", items: q([3, 4, 8, 12, 13, 19, 20]), output: "risky_content", minValid: 7 },
+    { op: "mean", items: q([9, 11, 17, 18]), output: "risky_interactions", minValid: 4 },
+    { op: "mean", items: q([1, 10, 14]), output: "leisure_activities", minValid: 3 },
+    { op: "mean", items: q([2, 5, 7]), output: "social_engagement", minValid: 3 },
+    { op: "mean", items: q([6, 15, 16]), output: "social_comparisons", minValid: 3 },
+  ],
+  provenance:
+    "DAFI user guide (DIORA, November 2024), 'My online activity': five subscales, each the sum of its items (0 = never … 4 = at least every day) divided by the number of items. Risky content 3, 4, 8, 12, 13, 19, 20; risky interactions 9, 11, 17, 18; leisure activities 1, 10, 14; social engagement 2, 5, 7; social comparisons 6, 15, 16. No rule for missing answers is given, so all items are required.",
+  verified: false,
+};
+
+export const scoreDafiFeelings: ScoringInput = {
+  key: "score.dafi_feelings",
+  version: "1.0.0",
+  instrument: "dafi_feelings",
+  instrumentVersion: "1.0",
+  steps: [
+    { op: "mean", items: q([1, 2, 3, 6, 8, 9, 13, 15, 17, 19, 21, 23]), output: "positive_reactions", minValid: 12 },
+    { op: "mean", items: q([5, 7, 10, 11, 12, 16, 20]), output: "negative_self_reactions", minValid: 7 },
+    { op: "mean", items: q([4, 14, 18, 22, 24]), output: "negative_stress_reactions", minValid: 5 },
+  ],
+  provenance:
+    "DAFI user guide (DIORA, November 2024), 'How it made me feel': three subscales, each the mean of its items coded 0-4. Positive 1, 2, 3, 6, 8, 9, 13, 15, 17, 19, 21, 23; negative self 5, 7, 10, 11, 12, 16, 20; negative stress 4, 14, 18, 22, 24. The guide's bullet list says '5 items' for stress but lists only 4, 14, 18, 24, and says the section has 20 items (it has 24); its table puts Upset (22) in stress, which makes five, so the table is followed. To confirm with DIORA.",
+  verified: false,
+};
+
 export const allScoring: ScoringInput[] = [
   scoreSdq25S,
   scoreSdq25S18,
@@ -250,4 +286,6 @@ export const allScoring: ScoringInput[] = [
   scorePhq4,
   scoreGritS,
   scoreAsrs5,
+  scoreDafiActivity,
+  scoreDafiFeelings,
 ];

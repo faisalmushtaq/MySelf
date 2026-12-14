@@ -18,7 +18,7 @@ const scaleKeys = new Set(parsedScales.map((s) => s.key));
 
 describe("scales", () => {
   it("all 83 scales parse", () => {
-    expect(parsedScales).toHaveLength(83);
+    expect(parsedScales).toHaveLength(84);
   });
 
   it("hairstyle is a picture per style, thick and thin cornrows, a weave, extensions and a wig apart (D-99)", () => {
@@ -326,7 +326,7 @@ describe("provenance (D-68)", () => {
 
 describe("instruments and modules", () => {
   it("15 instruments and 28 modules parse", () => {
-    expect(parsedInstruments).toHaveLength(15);
+    expect(parsedInstruments).toHaveLength(17);
     expect(parsedModules).toHaveLength(28);
   });
 

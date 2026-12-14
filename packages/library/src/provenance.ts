@@ -113,6 +113,24 @@ export const LIBRARY_PROVENANCE: Record<string, ProvenanceInput> = {
     evidence: "The full scales are validated (Carver & White, 1994); this subset has not been, as far as the record shows.",
     decisions: ["D-07"],
   },
+  dafi_activity: {
+    kind: "validated",
+    basedOn: "Digital Activities and Feelings Instrument (DAFI), Section 1 'My online activity', from the DIORA questionnaire and user guide (November 2024).",
+    adaptations:
+      "None to the words: instruction, statements and answers as on the sheet (answers shown with a capital letter). Shown one statement per screen, as the survey shows every questionnaire, with the section's question above each statement.",
+    evidence: "Codesigned with the DIORA youth panel; protocol Kostyrka-Allchorne et al. (2024). Validation paper not yet published.",
+    notes: "D-110: under the DIORA terms, nothing using the DAFI is published before their validation paper, and the subscale results go back to diora@kcl.ac.uk.",
+    decisions: ["D-110"],
+  },
+  dafi_feelings: {
+    kind: "validated",
+    basedOn: "Digital Activities and Feelings Instrument (DAFI), Section 2 'How it made me feel', from the DIORA questionnaire and user guide (November 2024).",
+    adaptations:
+      "None to the words: instruction, the 24 feelings and the answers as on the sheet (answers shown with a capital letter). Shown one feeling per screen, with the section's question above each word, which the sheet's grid gives as its heading.",
+    evidence: "Codesigned with the DIORA youth panel; protocol Kostyrka-Allchorne et al. (2024). Validation paper not yet published.",
+    notes: "D-110: the user guide lists stress as items 4, 14, 18, 24 in one place and adds Upset (22) in its table; the scoring follows the table (five items).",
+    decisions: ["D-110"],
+  },
   asrs5: {
     kind: "validated",
     basedOn:

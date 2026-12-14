@@ -28,6 +28,7 @@ name: "Studio: study space housekeeping"
 #   archive       single questions out of a draft (restorable)
 #   restore       archived questions back where they were
 #   dob-ages      the ages a survey's date of birth accepts
+#   new-survey    a new, empty survey in a study space (--survey, --title)
 #   retitle       a survey's title; form-label  a questionnaire's form label
 # Without "apply" it is a dry run. Drafts are saved, never published. The
 # repository is public, so are these logs: emails are printed masked.
@@ -38,7 +39,7 @@ on:
       command:
         description: "What to do"
         type: choice
-        options: [list, questions, grant-owners, insert, remove-blocks, archive, restore, reorder, add-option, remove-option, copy-question, show-if, relabel-option, set-provenance, set-lede, set-text, add-info, glossary, set-screen, address-area, address-screen, add-statement, remove-statement, wording, replace-text, dob-ages, retitle, form-label]
+        options: [list, questions, grant-owners, insert, remove-blocks, archive, restore, reorder, add-option, remove-option, copy-question, show-if, relabel-option, set-provenance, set-lede, set-text, add-info, glossary, set-screen, address-area, address-screen, add-statement, remove-statement, wording, replace-text, dob-ages, new-survey, retitle, form-label]
         default: list
       study:
         description: "Study space id (from list)"
@@ -105,7 +106,7 @@ on:
         type: boolean
         default: false
       title:
-        description: "New survey title (retitle); screen heading (add-info)"
+        description: "Survey title (new-survey, retitle); screen heading (add-info)"
         type: string
         default: ""
       instruments:
