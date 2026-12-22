@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { ageOn } from "@myself/engine";
 import { releaseManifest, type ReleaseManifest } from "@myself/schema";
 import { buildBidsExport } from "./bids.js";
-import { emptyDataset, type Dataset } from "./dataset.js";
+import { emptyDataset, type Dataset, type SessionRow } from "./dataset.js";
 import { buildDemoSessions } from "./demo.js";
 import {
   DERIVED_ID_PATTERN,
@@ -18,7 +18,7 @@ import {
   monthNumber,
   nameKey,
 } from "./identity.js";
-import { ingest, numberWaves, resolveAlias, type DeviceEvent, type DeviceSession } from "./ingest.js";
+import { ingest, numberWaves, resolveAlias, sittingClashes, type DeviceEvent, type DeviceSession } from "./ingest.js";
 import {
   exportableNarratives,
   summariseNarrative,
@@ -122,7 +122,7 @@ const ev = (type: string, itemKey?: string, payload?: Record<string, unknown>): 
 function session(
   id: string,
   parts: { initials: string; digit: string; month: number; postcode: string },
-  opts: { startedAt?: string; studyCode?: string; extra?: DeviceEvent[]; complete?: boolean } = {},
+  opts: { startedAt?: string; completedAt?: string; studyCode?: string; extra?: DeviceEvent[]; complete?: boolean } = {},
 ): DeviceSession {
   seq = 0;
   const events: DeviceEvent[] = [
@@ -140,7 +140,8 @@ function session(
     releaseKey: manifest.release.key,
     releaseHash: manifest.hash ?? "sha256:test",
     startedAt: opts.startedAt ?? "2026-09-01T09:00:00.000Z",
-    completedAt: "2026-09-01T09:15:00.000Z",
+    // Fifteen minutes after it started, so sittings on different days never seem to overlap (D-111).
+    completedAt: opts.completedAt ?? new Date(Date.parse(opts.startedAt ?? "2026-09-01T09:00:00.000Z") + 15 * 60_000).toISOString(),
     complete: opts.complete ?? true,
     events,
   };
@@ -1310,7 +1311,7 @@ describe("linking across releases", () => {
       existing: first.dataset,
       nameSightings: first.nameSightings,
     });
-    expect(second.collisions).toEqual([{ participantId: "JA101CD", names: ["amara", "zayn"], sessions: ["t1", "t2"] }]);
+    expect(second.collisions).toEqual([{ participantId: "JA101CD", names: ["amara", "zayn"], sessions: ["t1", "t2"], reasons: ["different_names"] }]);
     // The caller's sightings are not written to.
     expect([...first.nameSightings.get("JA101CD")!.keys()]).toEqual(["amara"]);
   });
@@ -1386,3 +1387,69 @@ const emptyRow = {
   complete: true,
 };
 
+
+describe("two people under one ID, found by their sittings (D-111)", () => {
+  /**
+   * From r8.0.0 the ID is made from first name, last name and date of birth,
+   * so two different young people who share all three get one ID. The name
+   * check above cannot see that (the names are the same), but their sittings
+   * can: nobody answers two sittings at once, or sits at two schools in a day.
+   */
+  const row = (sessionId: string, startedAt: string, minutes: number, extra: Partial<SessionRow> = {}): SessionRow => ({
+    sessionId,
+    participantId: "P0123456789",
+    study: "ybm",
+    wave: 1,
+    studyCode: "ABC1234",
+    site: "ABC",
+    releaseKey: "r",
+    releaseHash: "sha256:x",
+    startedAt,
+    completedAt: new Date(Date.parse(startedAt) + minutes * 60_000).toISOString(),
+    resumedCount: 0,
+    answeredCount: 1,
+    skippedCount: 0,
+    tooFastCount: 0,
+    revisitedCount: 0,
+    reviewEdits: 0,
+    complete: true,
+    ...extra,
+  }) as SessionRow;
+
+  it("flags two sittings answered at the same time", () => {
+    const clashes = sittingClashes([row("s1", "2026-12-01T09:00:00.000Z", 20), row("s2", "2026-12-01T09:05:00.000Z", 20)]);
+    expect(clashes).toEqual([{ participantId: "P0123456789", names: [], sessions: ["s1", "s2"], reasons: ["overlapping_sittings"] }]);
+  });
+
+  it("flags sittings at two sites on the same day", () => {
+    const clashes = sittingClashes([
+      row("s1", "2026-12-01T09:00:00.000Z", 20),
+      row("s2", "2026-12-01T14:00:00.000Z", 20, { studyCode: "XYZ1111", site: "XYZ" }),
+    ]);
+    expect(clashes[0]!.reasons).toEqual(["different_sites_same_day"]);
+  });
+
+  it("leaves one person alone: a restart, a later wave, a parent's report, an online sitting, iPad clocks a minute apart", () => {
+    expect(sittingClashes([row("s1", "2026-12-01T09:00:00.000Z", 10), row("s2", "2026-12-01T09:30:00.000Z", 20)])).toEqual([]);
+    expect(sittingClashes([row("s1", "2026-03-01T09:00:00.000Z", 20), row("s2", "2026-09-01T09:00:00.000Z", 20, { studyCode: "XYZ1111", site: "XYZ" })])).toEqual([]);
+    expect(sittingClashes([row("s1", "2026-12-01T09:00:00.000Z", 20), row("s2", "2026-12-01T09:05:00.000Z", 20, { informant: "parent" })])).toEqual([]);
+    expect(sittingClashes([row("s1", "2026-12-01T09:00:00.000Z", 20), row("s2", "2026-12-01T18:00:00.000Z", 10, { studyCode: "ONLINE", site: "ONLINE" })])).toEqual([]);
+    expect(sittingClashes([row("s1", "2026-12-01T09:00:00.000Z", 20), row("s2", "2026-12-01T09:19:00.000Z", 20)])).toEqual([]);
+  });
+
+  it("is quiet once a person confirms they are one, by assigning each sitting to that ID", () => {
+    const rows = [row("s1", "2026-12-01T09:00:00.000Z", 20), row("s2", "2026-12-01T09:05:00.000Z", 20)];
+    expect(sittingClashes(rows, { s1: "P0123456789", s2: "P0123456789" })).toEqual([]);
+    expect(sittingClashes(rows, { s1: "P0123456789" })).toHaveLength(1);
+  });
+
+  it("is reported by ingest beside the name check, one entry per ID", () => {
+    const shared = { initials: "JA", digit: "1", month: 1, postcode: "CD" };
+    const s1 = session("o1", shared, { startedAt: "2026-03-01T09:00:00.000Z", completedAt: "2026-03-01T09:30:00.000Z" });
+    const s2 = session("o2", shared, { startedAt: "2026-03-01T09:10:00.000Z", completedAt: "2026-03-01T09:40:00.000Z" });
+    const { collisions } = ingest([s1, s2], { manifest, study: "ybm" });
+    expect(collisions).toHaveLength(1);
+    expect(collisions[0]!.reasons).toContain("overlapping_sittings");
+    expect(collisions[0]!.sessions).toEqual(["o1", "o2"]);
+  });
+});

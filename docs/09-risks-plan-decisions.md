@@ -1983,3 +1983,38 @@ history:
 **Ethics.** These are factual changes to approved consent for a new,
 unsupervised route; they go to the ethics chair with the DAFI before the
 survey is fielded.
+
+### Two young people with the same name and date of birth (2026-12-22, D-111)
+
+**The gap.** From r8.0.0 the participant ID is made from first name, last
+name and date of birth (D-52). Two different young people who share all three
+get the same ID, and their answers were merged without any warning. The
+existing clash check compared first names under one secret code, which an ID
+made from the name can never trip.
+
+**Decided.**
+- **The ID stays as it is.** Changing how it is made would break every link
+  already made between sittings.
+- **Clashes are found from the sittings** (`sittingClashes` in
+  `packages/store/src/ingest.ts`), reported in the same list as the twin check
+  (`collisions`, now with `reasons`), so the export's log, the researcher
+  tool and the dashboard all see them:
+  - `overlapping_sittings`: two of the young person's own sittings under one
+    ID were being answered at the same time (overlapping by more than two
+    minutes, to allow for iPad clocks). Nobody answers two at once.
+  - `different_sites_same_day`: sittings under one ID at two different sites
+    (the letters of the study code) on the same day. Online sittings (study
+    code `ONLINE`, D-110) are not a site.
+  - A parent's or teacher's report about the young person is not compared:
+    it is filed under their ID and may be answered at the same time.
+- **A person decides.** The researcher tool lists each flagged ID with why.
+  "Separate them" gives the sittings their own IDs, as for twins. "They're the
+  same person" assigns each sitting back to that ID, and a clash between
+  sittings all assigned to their own ID is not reported again.
+- **Considered and not used:** the home address, which differs for the same
+  person who moves or has two homes (why it was left out of the ID, D-52),
+  and is not asked in the online survey. A tie-breaker question (such as a
+  parent's initial) would make clashes rarer still but adds a question and
+  needs ethics approval; not added.
+
+**Ethics.** No change to what participants are asked or told.
