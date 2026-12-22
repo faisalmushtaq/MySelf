@@ -116,8 +116,11 @@ export interface IngestResult {
    */
   collisions: {
     participantId: string;
+    /** First names seen under a secret code; empty for a clash found by its sittings. */
     names: string[];
     sessions: string[];
+    /** Why it is thought to be more than one person (see `ClashReason`). */
+    reasons: ClashReason[];
   }[];
   /**
    * Every first name seen under each code, including those handed in through
@@ -484,6 +487,108 @@ function present(value: unknown, scale: ResponseScale | undefined) {
   }
 }
 
+/**
+ * Why one participant ID is thought to hold more than one person.
+ *
+ * - `different_names`: two first names under one secret code (up to r7.3.0),
+ *   almost always twins.
+ * - `overlapping_sittings`: two sittings under one ID were being answered at
+ *   the same time. Nobody answers two at once, so these are two people with
+ *   the same first name, last name and date of birth (an ID made from name and
+ *   date of birth, D-52, gives them one ID), or a shared code.
+ * - `different_sites_same_day`: sittings under one ID at two different sites
+ *   on the same day. One person is not at two schools' sessions in a day.
+ *
+ * The ID cannot change without breaking every link already made, so a clash
+ * is found and a person resolves it: "Separate them" in the researcher tool
+ * gives the sittings their own IDs (assignments); if they really are one
+ * person, assigning each sitting to that same ID says so, and the clash is
+ * no longer reported (D-111).
+ */
+export type ClashReason = "different_names" | "overlapping_sittings" | "different_sites_same_day";
+
+/** The study code a sitting carries when its survey asks for none (D-110): not a site. */
+export const ONLINE_STUDY_CODE = "ONLINE";
+
+/** Clock differences between iPads: two sittings must overlap by more than this to count. */
+const OVERLAP_TOLERANCE_MS = 2 * 60_000;
+
+/**
+ * IDs whose sittings cannot all be one person's, from the sittings alone (no
+ * names needed, so it works for IDs made from name and date of birth). Only
+ * the young person's own sittings are compared: a parent's report about them
+ * is filed under their ID and may well be answered at the same time.
+ */
+export function sittingClashes(
+  rows: readonly SessionRow[],
+  assignments?: Record<string, string>,
+): { participantId: string; names: string[]; sessions: string[]; reasons: ClashReason[] }[] {
+  const byParticipant = new Map<string, SessionRow[]>();
+  for (const r of rows) {
+    if (r.informant && r.informant !== "self") continue;
+    const list = byParticipant.get(r.participantId);
+    if (list) list.push(r);
+    else byParticipant.set(r.participantId, [r]);
+  }
+  const span = (r: SessionRow): [number, number] => {
+    const start = Date.parse(r.startedAt);
+    const end = r.completedAt ? Date.parse(r.completedAt) : start + (r.wallClockMs ?? 0);
+    return [start, Math.max(start, end)];
+  };
+  const out: { participantId: string; names: string[]; sessions: string[]; reasons: ClashReason[] }[] = [];
+  for (const [participantId, list] of byParticipant) {
+    if (list.length < 2) continue;
+    const reasons = new Set<ClashReason>();
+    const sessions = new Set<string>();
+    // A person said these are one person by assigning each sitting to this ID.
+    const confirmed = (r: SessionRow) => assignments?.[r.sessionId] === participantId;
+    for (let i = 0; i < list.length; i += 1) {
+      for (let j = i + 1; j < list.length; j += 1) {
+        const a = list[i]!;
+        const b = list[j]!;
+        if (confirmed(a) && confirmed(b)) continue;
+        const [as, ae] = span(a);
+        const [bs, be] = span(b);
+        const found: ClashReason[] = [];
+        if (Math.min(ae, be) - Math.max(as, bs) > OVERLAP_TOLERANCE_MS) found.push("overlapping_sittings");
+        if (
+          a.site &&
+          b.site &&
+          a.site !== b.site &&
+          a.studyCode?.toUpperCase() !== ONLINE_STUDY_CODE &&
+          b.studyCode?.toUpperCase() !== ONLINE_STUDY_CODE &&
+          a.startedAt.slice(0, 10) === b.startedAt.slice(0, 10)
+        ) {
+          found.push("different_sites_same_day");
+        }
+        if (found.length === 0) continue;
+        for (const f of found) reasons.add(f);
+        sessions.add(a.sessionId);
+        sessions.add(b.sessionId);
+      }
+    }
+    if (reasons.size > 0) out.push({ participantId, names: [], sessions: [...sessions].sort(), reasons: [...reasons].sort() });
+  }
+  return out;
+}
+
+/** One entry per ID: names, sittings and reasons from both checks together. */
+function mergeClashes(
+  ...lists: { participantId: string; names: string[]; sessions: string[]; reasons: ClashReason[] }[][]
+): IngestResult["collisions"] {
+  const merged = new Map<string, { names: Set<string>; sessions: Set<string>; reasons: Set<ClashReason> }>();
+  for (const c of lists.flat()) {
+    const m = merged.get(c.participantId) ?? { names: new Set(), sessions: new Set(), reasons: new Set() };
+    c.names.forEach((n) => m.names.add(n));
+    c.sessions.forEach((x) => m.sessions.add(x));
+    c.reasons.forEach((r) => m.reasons.add(r));
+    merged.set(c.participantId, m);
+  }
+  return [...merged.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([participantId, m]) => ({ participantId, names: [...m.names].sort(), sessions: [...m.sessions].sort(), reasons: [...m.reasons].sort() }));
+}
+
 export function ingest(sessions: DeviceSession[], options: IngestOptions): IngestResult {
   const { manifest, study } = options;
   const { items: itemIndex, scales, scoring, scoringCodes, informant } = indexManifest(manifest);
@@ -710,13 +815,17 @@ export function ingest(sessions: DeviceSession[], options: IngestOptions): Inges
     },
     identity: identityRows,
     rejected,
-    collisions: [...namesByParticipant.entries()]
-      .filter(([, names]) => names.size > 1)
-      .map(([participantId, names]) => ({
-        participantId,
-        names: [...names.keys()].sort(),
-        sessions: [...new Set([...names.values()].flatMap((s) => [...s]))].sort(),
-      })),
+    collisions: mergeClashes(
+      [...namesByParticipant.entries()]
+        .filter(([, names]) => names.size > 1)
+        .map(([participantId, names]) => ({
+          participantId,
+          names: [...names.keys()].sort(),
+          sessions: [...new Set([...names.values()].flatMap((s) => [...s]))].sort(),
+          reasons: ["different_names" as const],
+        })),
+      sittingClashes(numbered, options.assignments),
+    ),
     nameSightings: namesByParticipant,
     warnings,
   };

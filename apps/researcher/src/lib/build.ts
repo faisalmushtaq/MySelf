@@ -4,6 +4,7 @@ import {
   DEFAULT_COUNTING_RULES,
   emptyDataset,
   ingest,
+  type ClashReason,
   type CountResult,
   type Dataset,
   type DeviceSession,
@@ -31,8 +32,8 @@ export interface BuildResult {
   /** Names and code components, kept apart from the dataset (D-37). */
   identity: IdentityRow[];
   rejected: { sessionId: string; reason: string }[];
-  /** One code carrying two different names — twins, until resolved (D-38). */
-  collisions: { participantId: string; names: string[]; sessions: string[] }[];
+  /** One code, more than one person: two names (twins, D-38), or sittings one person could not have given (D-111). */
+  collisions: { participantId: string; names: string[]; sessions: string[]; reasons: ClashReason[] }[];
   warnings: string[];
 }
 

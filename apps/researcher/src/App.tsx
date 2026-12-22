@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { buildBidsExport, buildDemoSessions, buildZip, wideTable, type Dataset } from "@myself/store";
+import { buildBidsExport, buildDemoSessions, buildZip, wideTable, type ClashReason, type Dataset } from "@myself/store";
 import { DataTable, downloadCsv } from "./components/DataTable.js";
 import { Linkage } from "./components/Linkage.js";
 import { ParticipantPanel } from "./components/ParticipantPanel.js";
@@ -79,6 +79,15 @@ function subscribeToHash(listener: () => void): () => void {
   };
 }
 
+/** Why a code was flagged, in a few words (D-111). */
+function clashWhy(c: { names: string[]; reasons: ClashReason[] }): string {
+  const parts: string[] = [];
+  if (c.names.length > 1) parts.push(c.names.join(" and "));
+  if (c.reasons.includes("overlapping_sittings")) parts.push("two sittings answered at the same time");
+  if (c.reasons.includes("different_sites_same_day")) parts.push("sittings at two sites on the same day");
+  return parts.join("; ") || "more than one person";
+}
+
 export default function App() {
   const inStudio = useSyncExternalStore(
     subscribeToHash,
@@ -103,7 +112,7 @@ function ResearcherView() {
   const [includeTest, setIncludeTest] = useState(false);
   const [issues, setIssues] = useState<{
     rejected: { sessionId: string; reason: string }[];
-    collisions: { participantId: string; names: string[]; sessions: string[] }[];
+    collisions: { participantId: string; names: string[]; sessions: string[]; reasons: ClashReason[] }[];
     warnings: string[];
   }>({ rejected: [], collisions: [], warnings: [] });
   const [tab, setTab] = useState<Tab>("overview");
@@ -294,17 +303,18 @@ function ResearcherView() {
       {issues.collisions.length > 0 && (
         <div className="alert">
           <strong>
-            {issues.collisions.length} code{issues.collisions.length === 1 ? " is" : "s are"} being shared by more
-            than one person — almost certainly twins.
+            {issues.collisions.length} code{issues.collisions.length === 1 ? " looks" : "s look"} to be shared by more
+            than one person.
           </strong>{" "}
-          Up to survey version 7.3.0 the secret code is built from the mother&apos;s initials, a house digit, a
-          birth month and postcode letters, and siblings born on the same day share every one of them. (From 8.0.0
-          the ID comes from name and date of birth, so twins no longer share one.) Until this is resolved, their answers
-          are counted as one person and <strong>any analysis of this dataset is wrong</strong>.
+          Up to survey version 7.3.0 twins share a secret code, and show up as two names under one code. From 8.0.0
+          the ID comes from first name, last name and date of birth, so two different young people who share all three
+          get one ID; they show up as sittings one person could not have given (D-111). Until this is resolved, their
+          answers are counted as one person and <strong>any analysis of this dataset is wrong</strong>. If it really is
+          one person, say so and the warning goes.
           <ul>
             {issues.collisions.map((c) => (
               <li key={c.participantId}>
-                <strong>{c.participantId}</strong> — {c.names.join(" and ")} ({c.sessions.length} sittings).{" "}
+                <strong>{c.participantId}</strong> — {clashWhy(c)} ({c.sessions.length} sittings).{" "}
                 <button
                   type="button"
                   className="link"
@@ -320,7 +330,9 @@ function ResearcherView() {
                         await assignSession(
                           sessionId,
                           `${c.participantId}-${suffix}`,
-                          `twin split: ${c.names.join(" / ")} share the code ${c.participantId}`,
+                          c.names.length > 1
+                            ? `twin split: ${c.names.join(" / ")} share the code ${c.participantId}`
+                            : `split: ${clashWhy(c)} under ${c.participantId}`,
                         );
                         suffix += 1;
                       }
@@ -331,6 +343,28 @@ function ResearcherView() {
                 >
                   Separate them
                 </button>
+                {c.names.length < 2 && (
+                  <>
+                    {" "}
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() => {
+                        void (async () => {
+                          // One person after all (a clock set wrong, say): every
+                          // sitting assigned to this same ID, which the check
+                          // reads as confirmed and stops reporting (D-111).
+                          for (const sessionId of c.sessions) {
+                            await assignSession(sessionId, c.participantId, `confirmed one person: ${clashWhy(c)}`);
+                          }
+                          await reload();
+                        })();
+                      }}
+                    >
+                      They&apos;re the same person
+                    </button>
+                  </>
+                )}
               </li>
             ))}
           </ul>
